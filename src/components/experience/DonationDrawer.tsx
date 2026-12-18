@@ -326,7 +326,7 @@ export function DonateProvider({ children }: { children: ReactNode }) {
                       <button
                         type="submit"
                         disabled={status === "loading"}
-                        className="group flex h-16 w-full items-center justify-between rounded-full bg-signal px-7 text-base font-bold text-encre transition hover:bg-encre hover:text-papier disabled:opacity-60"
+                        className="group flex h-16 w-full items-center justify-between rounded-full bg-signal px-7 text-base font-bold text-white transition hover:bg-encre hover:text-papier disabled:opacity-60"
                       >
                         <span>
                           Donner {amount >= 1 ? formatEuros(amount, amount % 1 ? 2 : 0) : ""}

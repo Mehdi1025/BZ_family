@@ -585,7 +585,7 @@ function StaticComic({ className }: { className?: string }) {
             </figure>
           ))}
         </div>
-        <div className="mt-12 rounded-[28px] bg-signal p-10 text-center">
+        <div className="mt-12 rounded-[28px] bg-braise p-10 text-center">
           <p className="serif-accent text-[clamp(2.4rem,5vw,4.5rem)] leading-tight">{comicOutro.title}</p>
           <p className="mt-3 text-sm">{comicOutro.sub}</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3 font-sans">

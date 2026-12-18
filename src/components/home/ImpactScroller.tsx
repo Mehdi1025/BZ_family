@@ -118,7 +118,7 @@ export function ImpactScroller() {
             <Magnetic>
               <DonateButton
                 amount={amount}
-                className="inline-flex h-14 items-center rounded-full bg-signal px-7 text-base font-bold text-encre transition-colors hover:bg-papier"
+                className="inline-flex h-14 items-center rounded-full bg-signal px-7 text-base font-bold text-white transition-colors hover:bg-papier hover:text-encre"
               >
                 Donner {formatEuros(amount)}
               </DonateButton>

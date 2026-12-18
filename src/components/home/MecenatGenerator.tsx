@@ -203,7 +203,7 @@ export function MecenatGenerator({ actions }: { actions: ActionItem[] }) {
                   type="button"
                   onClick={print}
                   data-cursor="PDF"
-                  className="inline-flex h-14 items-center gap-2 rounded-full bg-encre px-7 font-bold text-papier transition-colors hover:bg-signal hover:text-encre"
+                  className="inline-flex h-14 items-center gap-2 rounded-full bg-encre px-7 font-bold text-papier transition-colors hover:bg-signal hover:text-white"
                 >
                   <Download className="h-5 w-5" /> Télécharger le PDF
                 </button>

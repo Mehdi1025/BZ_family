@@ -17,8 +17,8 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-encre text-papier hover:bg-signal hover:text-encre",
-        accent: "bg-signal text-encre hover:bg-encre hover:text-papier",
+        default: "bg-encre text-papier hover:bg-signal hover:text-white",
+        accent: "bg-signal text-white hover:bg-encre hover:text-papier",
         accentWarm: "bg-jaune text-encre hover:bg-encre hover:text-papier",
         outline: "border border-encre/20 bg-transparent text-encre hover:border-encre hover:bg-encre hover:text-papier",
         inverse: "border border-papier/30 bg-transparent text-papier hover:bg-papier hover:text-encre",

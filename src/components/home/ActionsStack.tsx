@@ -59,7 +59,7 @@ function StackCard({
             <Magnetic strength={0.2}>
               <DonateButton
                 cursorLabel="Financer"
-                className={`inline-flex h-12 items-center rounded-full px-6 text-sm font-bold transition-colors ${dark ? "bg-signal text-encre hover:bg-papier" : "bg-encre text-papier hover:bg-papier hover:text-encre"}`}
+                className={`inline-flex h-12 items-center rounded-full px-6 text-sm font-bold transition-colors ${dark ? "bg-signal text-white hover:bg-papier hover:text-encre" : "bg-encre text-papier hover:bg-papier hover:text-encre"}`}
               >
                 Financer cette action
               </DonateButton>

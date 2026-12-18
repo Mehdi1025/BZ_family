@@ -76,7 +76,7 @@ export function MicroProjects({ compact = false }: { compact?: boolean }) {
                       <DonateButton
                         projectId={p.id}
                         cursorLabel="Financer"
-                        className="inline-flex h-12 items-center gap-2 rounded-full bg-encre px-6 text-sm font-bold text-papier transition-colors hover:bg-signal hover:text-encre"
+                        className="inline-flex h-12 items-center gap-2 rounded-full bg-encre px-6 text-sm font-bold text-papier transition-colors hover:bg-signal hover:text-white"
                       >
                         Financer ce projet <ArrowUpRight className="h-4 w-4" />
                       </DonateButton>

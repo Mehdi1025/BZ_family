@@ -8,40 +8,53 @@
    ────────────────────────────────────────────────────────────── */
 
 @theme {
-  /* Couleurs de marque */
+  /* Couleurs de marque
+     Bleu (couleur du site d'origine) = couleur principale.
+     « signal » reste le nom du token d'action : il vaut désormais le bleu.
+     L'orange « braise » et le jaune sont les couleurs secondaires d'avant. */
   --color-encre: #0d0c0a;
   --color-ink-2: #1a1916;
   --color-papier: #f2ede3;
   --color-papier-deep: #e8e1d3;
   --color-line: #d6cdbc;
-  --color-signal: #ff4f1a;
-  --color-signal-deep: #d13d0b;
+  --color-bleu: #2563eb;
+  --color-bleu-vif: #3b82f6;
+  --color-bleu-clair: #60a5fa;
+  --color-bleu-deep: #1e40af;
+  --color-bleu-nuit: #1e3a8a;
+  --color-bleu-ciel: #dbeafe;
+  --color-signal: #2563eb;
+  --color-signal-deep: #1e40af;
+  --color-signal-light: #60a5fa;
+  --color-braise: #ff4f1a;
+  --color-braise-deep: #d13d0b;
   --color-jaune: #ffc23d;
-  --color-outremer: #2b35d6;
+  --color-ambre: #f59e0b;
+  --color-outremer: #1e40af;
 
-  /* Alias sémantiques (back-office + composants UI) */
-  --color-primary: #d13d0b;
-  --color-primary-glow: #ff7a4d;
-  --color-primary-50: #fff3ee;
-  --color-primary-100: #ffe2d6;
-  --color-primary-200: #ffc2ab;
-  --color-primary-300: #ff9b77;
-  --color-primary-400: #ff7a4d;
-  --color-primary-500: #ff4f1a;
-  --color-primary-600: #d13d0b;
-  --color-primary-700: #a82f08;
-  --color-primary-800: #7f2406;
-  --color-primary-900: #561904;
+  /* Alias sémantiques (back-office + composants UI) — échelle bleue du site d'origine */
+  --color-primary: #2563eb;
+  --color-primary-glow: #60a5fa;
+  --color-primary-50: #eff6ff;
+  --color-primary-100: #dbeafe;
+  --color-primary-200: #bfdbfe;
+  --color-primary-300: #93c5fd;
+  --color-primary-400: #60a5fa;
+  --color-primary-500: #3b82f6;
+  --color-primary-600: #2563eb;
+  --color-primary-700: #1d4ed8;
+  --color-primary-800: #1e40af;
+  --color-primary-900: #1e3a8a;
   --color-accent: #d13d0b;
   --color-accent-warm: #a82f08;
-  --color-accent-50: #fff8e8;
-  --color-accent-100: #ffefc7;
-  --color-accent-200: #ffe08f;
-  --color-accent-300: #ffc23d;
-  --color-accent-400: #ffb20f;
-  --color-accent-500: #f59e0b;
-  --color-accent-600: #d97706;
-  --color-accent-700: #b45309;
+  --color-accent-50: #fff3ee;
+  --color-accent-100: #ffe2d6;
+  --color-accent-200: #ffc2ab;
+  --color-accent-300: #ff9b77;
+  --color-accent-400: #ff7a4d;
+  --color-accent-500: #ff4f1a;
+  --color-accent-600: #d13d0b;
+  --color-accent-700: #a82f08;
   --color-surface: #f7f3ec;
   --color-surface-muted: #efe9de;
   --color-foreground: #0d0c0a;
@@ -50,7 +63,7 @@
   --color-muted-foreground: #5d574d;
   --color-border: #d6cdbc;
   --color-input: #cfc5b3;
-  --color-ring: #ff4f1a;
+  --color-ring: #2563eb;
   --color-background: #f2ede3;
   --color-card: #fbf8f2;
   --color-card-foreground: #0d0c0a;
@@ -122,7 +135,7 @@
 
   ::selection {
     background: var(--color-signal);
-    color: var(--color-encre);
+    color: #ffffff;
   }
 
   :focus-visible {

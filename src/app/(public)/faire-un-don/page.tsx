@@ -51,7 +51,7 @@ export default function DonatePage() {
         intro="Ponctuel ou mensuel, libre ou fléché sur un projet : chaque euro reste dans le quartier et finance des actions concrètes."
       >
         <Magnetic>
-          <DonateButton className="inline-flex h-16 items-center gap-3 rounded-full bg-signal px-8 text-base font-bold text-encre transition-colors hover:bg-encre hover:text-papier">
+          <DonateButton className="inline-flex h-16 items-center gap-3 rounded-full bg-signal px-8 text-base font-bold text-white transition-colors hover:bg-encre hover:text-papier">
             Donner maintenant <ArrowUpRight className="h-5 w-5" />
           </DonateButton>
         </Magnetic>

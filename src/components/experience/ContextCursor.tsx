@@ -53,7 +53,7 @@ export function ContextCursor() {
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0, opacity: 0 }}
             transition={{ type: "spring", stiffness: 400, damping: 28 }}
-            className="-ml-11 -mt-11 flex h-22 w-22 items-center justify-center rounded-full bg-signal text-center text-[11px] font-bold uppercase leading-tight tracking-[0.12em] text-encre shadow-lift"
+            className="-ml-11 -mt-11 flex h-22 w-22 items-center justify-center rounded-full bg-signal text-center text-[11px] font-bold uppercase leading-tight tracking-[0.12em] text-white shadow-lift"
           >
             {label}
           </motion.div>

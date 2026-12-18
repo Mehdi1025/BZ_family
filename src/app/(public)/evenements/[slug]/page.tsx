@@ -145,7 +145,7 @@ export default async function EventPage({ params }: Props) {
                     href={ev.registration.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-14 w-full items-center justify-center gap-2 rounded-full bg-encre px-6 font-bold text-papier transition-colors hover:bg-signal hover:text-encre"
+                    className="inline-flex h-14 w-full items-center justify-center gap-2 rounded-full bg-encre px-6 font-bold text-papier transition-colors hover:bg-signal hover:text-white"
                   >
                     {ev.registration.label} <ArrowUpRight className="h-4 w-4" />
                   </a>

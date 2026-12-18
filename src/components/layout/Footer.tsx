@@ -27,13 +27,13 @@ export function Footer() {
         {/* CTA */}
         <div className="flex flex-col gap-10 border-b border-papier/10 pb-16 lg:flex-row lg:items-end lg:justify-between">
           <h2 className="display max-w-4xl text-[clamp(3rem,8vw,7.5rem)]">
-            Le quartier, <span className="serif-accent text-signal">c&apos;est nous</span>.
+            Le quartier, <span className="serif-accent text-signal-light">c&apos;est nous</span>.
             <br />
             Rejoins la family.
           </h2>
           <div className="flex flex-wrap gap-3">
             <Magnetic>
-              <DonateButton className="inline-flex h-16 items-center gap-3 rounded-full bg-signal px-8 text-base font-bold text-encre transition-colors hover:bg-papier">
+              <DonateButton className="inline-flex h-16 items-center gap-3 rounded-full bg-signal px-8 text-base font-bold text-white transition-colors hover:bg-papier hover:text-encre">
                 Faire un don <ArrowUpRight className="h-5 w-5" />
               </DonateButton>
             </Magnetic>
@@ -49,7 +49,7 @@ export function Footer() {
         {/* Communauté + lettre */}
         <div className="grid gap-10 border-b border-papier/10 py-14 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7">
-            <p className="display text-[clamp(4.5rem,12vw,11rem)] leading-[0.8] text-signal">
+            <p className="display text-[clamp(4.5rem,12vw,11rem)] leading-[0.8] text-signal-light">
               <Counter value={5000} suffix="+" />
             </p>
             <p className="mt-3 text-lg text-papier/65">personnes touchées par la family. Et ça continue.</p>
@@ -111,7 +111,7 @@ export function Footer() {
           <p className="display whitespace-nowrap text-[23.5vw] leading-[0.74] text-papier lg:text-[21vw]">
             BZ Family
           </p>
-          <BrandMark className="mb-[2vw] hidden h-[14vw] w-auto shrink-0 text-signal lg:block" title="" />
+          <BrandMark className="mb-[2vw] hidden h-[14vw] w-auto shrink-0 text-signal-light lg:block" title="" />
         </div>
       </div>
 

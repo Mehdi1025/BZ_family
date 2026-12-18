@@ -34,20 +34,20 @@ type PanelDef =
   | { phi: number; arc: number; y: number; h: number; kind: "tile"; src: string; pos?: string }
   | { phi: number; arc: number; y: number; h: number; kind: "glass" | "drk" | "sig" };
 
-const TONES = { signal: "#ff4f1a", jaune: "#ffc23d", papier: "#e8e1d3", vert: "#cfe9b4", bleu: "#c9d3ff" };
+const TONES = { bleu: "#2563eb", braise: "#ff4f1a", jaune: "#ffc23d", papier: "#e8e1d3", vert: "#cfe9b4", ciel: "#dbeafe" };
 
 /* [angle, arc, y, hauteur] — même géométrie que le composant d'origine */
 const PANELS: PanelDef[] = [
-  { phi: -18.1, arc: 33.5, y: -34.3, h: 84.2, kind: "card", extra: { tone: TONES.signal, icon: <BookOpen />, title: "Aide aux devoirs", text: "Du primaire au lycée." } },
+  { phi: -18.1, arc: 33.5, y: -34.3, h: 84.2, kind: "card", extra: { tone: TONES.bleu, icon: <BookOpen />, title: "Aide aux devoirs", text: "Du primaire au lycée." } },
   { phi: -4.9, arc: 29.2, y: 102, h: 74.5, kind: "card", extra: { tone: TONES.jaune, icon: <Users />, title: "Jeunesse", text: "Écoute, projets." } },
   { phi: 47.3, arc: 38.9, y: 43.6, h: 74.1, kind: "card", extra: { tone: TONES.vert, icon: <Languages />, title: "Français", text: "Ateliers entre mamans." } },
   { phi: -41.5, arc: 29.6, y: 86.4, h: 89.7, kind: "tile", src: IMG.jeunes },
   { phi: 44.3, arc: 29, y: 157.6, h: 75.6, kind: "tile", src: IMG.sport, pos: "60% 40%" },
-  { phi: -103.8, arc: 24, y: -30, h: 92, kind: "card", extra: { tone: TONES.bleu, icon: <Package />, title: "Colis", text: "Pour les familles." } },
+  { phi: -103.8, arc: 24, y: -30, h: 92, kind: "card", extra: { tone: TONES.ciel, icon: <Package />, title: "Colis", text: "Pour les familles." } },
   { phi: 112.6, arc: 20.8, y: -22, h: 90, kind: "drk" },
   { phi: -105.2, arc: 21, y: 90.9, h: 73, kind: "tile", src: IMG.colis },
   { phi: -127.3, arc: 16, y: 72.5, h: 78, kind: "sig" },
-  { phi: 115.5, arc: 32, y: 120, h: 70, kind: "card", extra: { tone: TONES.signal, icon: <Trophy />, title: "Liga del Pueblo", text: "Street football." } },
+  { phi: 115.5, arc: 32, y: 120, h: 70, kind: "card", extra: { tone: TONES.braise, icon: <Trophy />, title: "Liga del Pueblo", text: "Street football." } },
   { phi: 150, arc: 22, y: -30, h: 92, kind: "card", extra: { tone: TONES.jaune, icon: <CalendarDays />, title: "31.12", text: "Tournoi + soirée." } },
   { phi: 178, arc: 26, y: 70, h: 84, kind: "tile", src: IMG.fete },
   { phi: -150, arc: 22, y: -25, h: 100, kind: "glass" },
@@ -64,7 +64,7 @@ function PanelFace({ p, w }: { p: PanelDef; w: number }) {
     return (
       <div className={cn(s.pn, s.glass)} style={style}>
         <div className={s.ct}>
-          <i className={s.ic} style={{ background: p.extra.tone }}>
+          <i className={s.ic} style={{ background: p.extra.tone, color: p.extra.tone === TONES.bleu ? "#fff" : undefined }}>
             {p.extra.icon}
           </i>
           <b className={s.pt} style={{ top: p.h / 2 - 22 }}>
@@ -210,9 +210,9 @@ export function OrbitHero({ ringSeconds = 46, className }: OrbitHeroProps) {
           </p>
           <div className={cn(s.abs, s.ctas)}>
             <Magnetic>
-              <DonateButton className="group inline-flex h-14 items-center gap-3 rounded-full bg-signal pl-7 pr-2.5 text-[15px] font-bold text-encre shadow-[0_10px_24px_-12px_rgba(209,61,11,0.6)] transition-colors hover:bg-encre hover:text-papier">
+              <DonateButton className="group inline-flex h-14 items-center gap-3 rounded-full bg-signal pl-7 pr-2.5 text-[15px] font-bold text-white shadow-[0_10px_24px_-12px_rgba(37,99,235,0.6)] transition-colors hover:bg-encre hover:text-papier">
                 Faire un don
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-encre text-papier transition-colors group-hover:bg-signal group-hover:text-encre">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-encre text-papier transition-colors group-hover:bg-signal group-hover:text-white">
                   <ArrowUpRight className="h-4 w-4" />
                 </span>
               </DonateButton>
@@ -275,6 +275,7 @@ export function OrbitHero({ ringSeconds = 46, className }: OrbitHeroProps) {
           <Link href="/evenements/soiree-nouvel-an-2026" className={cn(s.card, s.cardR)} data-cursor="Voir">
             <div className={s.float}>
               <span className={s.dots} aria-hidden>
+                <i style={{ background: "#2563eb" }} />
                 <i style={{ background: "#ff4f1a" }} />
                 <i style={{ background: "#ffc23d" }} />
                 <i style={{ background: "#0d0c0a" }} />
@@ -321,7 +322,7 @@ export function OrbitHero({ ringSeconds = 46, className }: OrbitHeroProps) {
       </div>
 
       {/* ─── Mobile / tablette : version empilée ─── */}
-      <div className={cn(s.mobile, "container-bz pb-16 pt-10 lg:hidden")}>
+      <div className={cn(s.mobile, "container-bz overflow-x-clip pb-16 pt-10 lg:hidden")}>
         <h1 className="text-center">
           <span className="display block text-[clamp(3rem,13vw,5.5rem)] leading-[0.86]">{TITLE_1}</span>
           <span className="serif-accent block text-[clamp(3rem,13vw,5.5rem)] leading-[0.95] text-signal-deep">{TITLE_2}</span>
@@ -330,7 +331,7 @@ export function OrbitHero({ ringSeconds = 46, className }: OrbitHeroProps) {
           {SUBTITLE[0]} {SUBTITLE[1]}
         </p>
         <div className="mx-auto mt-8 flex max-w-md flex-col gap-3 sm:flex-row sm:justify-center">
-          <DonateButton className="inline-flex h-14 items-center justify-center gap-2 rounded-full bg-signal px-7 font-bold text-encre">
+          <DonateButton className="inline-flex h-14 items-center justify-center gap-2 rounded-full bg-signal px-7 font-bold text-white">
             Faire un don <ArrowUpRight className="h-4 w-4" />
           </DonateButton>
           <Link href="/partenaires#mecenat" className="inline-flex h-14 items-center justify-center rounded-full border border-encre/15 bg-card px-7 font-semibold">

@@ -66,7 +66,7 @@ export default async function ActionPage({ params }: Props) {
               {action.schedule && <p className="mt-3 text-papier/70">{action.schedule}</p>}
               <div className="mt-8 flex flex-col gap-3">
                 <Magnetic className="w-full">
-                  <DonateButton cursorLabel="Financer" className="flex h-14 w-full items-center justify-center rounded-full bg-signal font-bold text-encre transition-colors hover:bg-papier">
+                  <DonateButton cursorLabel="Financer" className="flex h-14 w-full items-center justify-center rounded-full bg-signal font-bold text-white transition-colors hover:bg-papier hover:text-encre">
                     Financer cette action
                   </DonateButton>
                 </Magnetic>

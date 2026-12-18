@@ -59,7 +59,7 @@ export function Agenda({ events }: { events: EventItem[] }) {
                   onPointerEnter={(e) => e.pointerType === "mouse" && setHover(ev.id)}
                   className="group grid grid-cols-[auto_1fr_auto] items-center gap-5 py-7 sm:gap-10 sm:py-10"
                 >
-                  <span className="flex w-20 flex-col items-center rounded-2xl bg-encre py-3 text-papier transition-colors group-hover:bg-signal group-hover:text-encre sm:w-28 sm:py-4">
+                  <span className="flex w-20 flex-col items-center rounded-2xl bg-encre py-3 text-papier transition-colors group-hover:bg-signal group-hover:text-white sm:w-28 sm:py-4">
                     <span className="display text-4xl leading-none sm:text-6xl">{day(ev.date)}</span>
                     <span className="mt-1 text-[11px] font-semibold uppercase tracking-[0.2em]">{month(ev.date)}</span>
                   </span>

@@ -90,7 +90,7 @@ export function Synthesis({
       </div>
 
       <div className="flex flex-wrap gap-3 border-t border-encre pt-8">
-        <DonateButton className="inline-flex h-14 items-center rounded-full bg-signal px-7 font-bold text-encre hover:bg-encre hover:text-papier">
+        <DonateButton className="inline-flex h-14 items-center rounded-full bg-signal px-7 font-bold text-white hover:bg-encre hover:text-papier">
           Faire un don
         </DonateButton>
         <Link href="/partenaires#mecenat" className="inline-flex h-14 items-center gap-2 rounded-full bg-encre px-7 font-bold text-papier">

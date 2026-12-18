@@ -288,7 +288,7 @@ export function LivingLedger({ highlightId }: { highlightId?: string }) {
 
         <div className="mt-10 flex flex-wrap items-center gap-4">
           <Magnetic>
-            <DonateButton className="inline-flex h-16 items-center rounded-full bg-signal px-8 text-base font-bold text-encre transition-colors hover:bg-papier">
+            <DonateButton className="inline-flex h-16 items-center rounded-full bg-signal px-8 text-base font-bold text-white transition-colors hover:bg-papier hover:text-encre">
               Allumer mon point
             </DonateButton>
           </Magnetic>
