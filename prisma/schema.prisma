@@ -146,6 +146,13 @@ model Donation {
   donorEmail      String
   donorName       String?
   status          DonationStatus @default(PENDING)
+  /// Micro-projet choisi (dons fléchés), cf. src/lib/content/impact.ts
+  projectId       String?
+  /// Don mensuel (abonnement Stripe)
+  recurring       Boolean        @default(false)
+  /// Le donateur accepte d'afficher son prénom dans le Grand Livre
+  isPublic        Boolean        @default(false)
+  publicName      String?
   createdAt       DateTime       @default(now())
 }
 

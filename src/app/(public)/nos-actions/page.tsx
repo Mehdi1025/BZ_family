@@ -1,111 +1,56 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { FadeUp, SectionIntro } from "@/components/shared/FadeUp";
-import { MediaImage } from "@/components/shared/MediaImage";
-import prisma from "@/lib/prisma";
+import { PageHero } from "@/components/shared/PageHero";
+import { CtaBand } from "@/components/shared/CtaBand";
+import { Reveal } from "@/components/motion/Reveal";
+import { MicroProjects } from "@/components/home/MicroProjects";
+import { getActions } from "@/lib/content/queries";
+
+export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: "Nos actions solidaires",
+  title: "Nos actions",
   description:
-    "Découvrez les actions de BZ Family : aide alimentaire, accompagnement scolaire et lien social au service des familles du quartier.",
+    "Aide aux devoirs, accompagnement des jeunes, ateliers de français, colis alimentaires, sport : les actions de BZ Family à Bourtzwiller.",
+  alternates: { canonical: "/nos-actions" },
 };
 
 export default async function ActionsPage() {
-  let actions: Awaited<ReturnType<typeof prisma.action.findMany>> = [];
-
-  try {
-    actions = await prisma.action.findMany({
-      where: { isActive: true },
-      orderBy: { createdAt: "desc" },
-    });
-  } catch {
-    actions = [];
-  }
-
+  const actions = await getActions();
   return (
     <>
-      <section className="relative overflow-hidden bg-encre text-white">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_20%,rgba(217,119,6,0.28),transparent_35%),radial-gradient(circle_at_80%_30%,rgba(59,130,246,0.22),transparent_35%)]" />
-        <div className="container-bz relative py-28 lg:py-36">
-          <SectionIntro
-            label="Terrain"
-            title="Nos actions"
-            description="Trois piliers structurent notre engagement : aider, accompagner et rassembler. Chaque action répond à un besoin concret identifié avec les habitants."
-            theme="dark"
-          />
-        </div>
+      <PageHero
+        kicker="Nos actions"
+        title="Agir toute"
+        accent="l'année."
+        intro="Des actions du quotidien qui changent des vies, et des événements qui rassemblent tout le quartier."
+      />
+      <section className="container-bz pb-20">
+        <ul className="border-t border-encre/15">
+          {actions.map((a, i) => (
+            <Reveal as="li" key={a.slug} className="border-b border-encre/15">
+              <Link href={`/nos-actions/${a.slug}`} className="group grid items-center gap-6 py-8 lg:grid-cols-12 lg:py-10">
+                <span className="display text-2xl text-encre/35 lg:col-span-1">{String(i + 1).padStart(2, "0")}</span>
+                <div className="lg:col-span-6">
+                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-signal-deep">{a.label}</p>
+                  <h2 className="display mt-2 text-[clamp(2.4rem,5vw,4.8rem)] transition-transform duration-500 group-hover:translate-x-2">
+                    {a.title}
+                  </h2>
+                  <p className="mt-3 max-w-xl text-encre/65">{a.summary}</p>
+                </div>
+                <div className="relative aspect-[16/10] overflow-hidden rounded-[20px] lg:col-span-4">
+                  <Image src={a.imageUrl} alt={a.title} fill sizes="(max-width:1024px) 100vw, 33vw" className="photo object-cover group-hover:scale-105" />
+                </div>
+                <ArrowUpRight className="hidden h-10 w-10 justify-self-end transition-transform duration-500 group-hover:rotate-45 lg:col-span-1 lg:block" strokeWidth={1.3} />
+              </Link>
+            </Reveal>
+          ))}
+        </ul>
       </section>
-
-      <section className="section-padding bg-white">
-        <div className="container-bz">
-          {actions.length === 0 ? (
-            <div className="rounded-[2rem] border border-dashed border-line bg-papier p-10 text-center text-muted-foreground">
-              Aucune action publiée pour le moment.
-            </div>
-          ) : (
-            <div className="grid gap-8 lg:grid-cols-3">
-              {actions.map((action, index) => (
-                <FadeUp key={action.slug} delay={index * 0.1}>
-                  <Link
-                    href={`/nos-actions/${action.slug}`}
-                    className="group block h-full overflow-hidden rounded-[2rem] border border-line bg-white shadow-card transition-all hover:-translate-y-1 hover:shadow-lift"
-                  >
-                    <MediaImage
-                      src={action.imageUrl ?? "/images/gallery/2.jpg"}
-                      alt={action.title}
-                      containerClassName="aspect-[4/3]"
-                    />
-                    <div className="p-7">
-                      <Badge variant="accent">{action.category}</Badge>
-                      <h2 className="mt-5 font-display text-3xl font-bold text-encre">
-                        {action.title}
-                      </h2>
-                      <p className="mt-4 leading-relaxed text-muted-foreground">
-                        {action.summary}
-                      </p>
-                      <div className="mt-6 rounded-xl bg-papier p-4 text-sm font-semibold text-primary">
-                        Action publiée et visible sur le site
-                      </div>
-                      <span className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-primary">
-                        Lire la fiche action
-                        <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
-                      </span>
-                    </div>
-                  </Link>
-                </FadeUp>
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
-
-      <section className="bg-papier py-20">
-        <div className="container-bz rounded-[2rem] bg-encre p-8 text-white lg:p-12">
-          <div className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
-            <div>
-              <p className="kicker mb-5">Participer</p>
-              <h2 className="font-display text-4xl font-bold text-gradient">
-                Vous voulez aider une action à grandir ?
-              </h2>
-              <p className="mt-5 max-w-2xl text-white/70">
-                Donner du temps, partager une compétence ou soutenir financièrement :
-                chaque contribution peut renforcer l&apos;impact de BZ Family.
-              </p>
-            </div>
-            <div className="flex flex-col gap-3 sm:flex-row lg:justify-end">
-              <Button variant="accent" size="lg" asChild>
-                <Link href="/faire-un-don">Faire un don</Link>
-              </Button>
-              <Button variant="inverse" size="lg" asChild>
-                <Link href="/devenir-benevole">Devenir bénévole</Link>
-              </Button>
-            </div>
-          </div>
-        </div>
-      </section>
+      <MicroProjects />
+      <CtaBand />
     </>
   );
 }

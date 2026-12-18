@@ -1,226 +1,104 @@
-﻿import type { Metadata } from "next";
-import Link from "next/link";
-import {
-  ArrowRight,
-  HandHeart,
-  HeartHandshake,
-  MapPinned,
-  ShieldCheck,
-  UserRound,
-  UsersRound,
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { FadeUp, SectionIntro } from "@/components/shared/FadeUp";
-import { MediaImage } from "@/components/shared/MediaImage";
-import { aboutTimeline, aboutValues } from "@/lib/data/ramzi-pages";
-import { siteImages } from "@/lib/data/images";
+import type { Metadata } from "next";
+import Image from "next/image";
+import { PageHero } from "@/components/shared/PageHero";
+import { CtaBand } from "@/components/shared/CtaBand";
+import { Reveal } from "@/components/motion/Reveal";
+import { LineReveal } from "@/components/motion/LineReveal";
+import { KeyFigures } from "@/components/home/KeyFigures";
+import { ProofTimeline } from "@/components/home/ProofTimeline";
+import { QuartierMap } from "@/components/home/QuartierMap";
+import { aboutTimeline, aboutValues, IMG } from "@/lib/content/fallback";
 
 export const metadata: Metadata = {
-  title: "À propos de BZ Family",
+  title: "L'association",
   description:
-    "Découvrez l'histoire, la mission et les valeurs de BZ Family, association de quartier engagée pour la solidarité, l'inclusion et le lien social.",
+    "BZ Family, association de quartier de Bourtzwiller à Mulhouse : notre histoire, nos valeurs, nos preuves sur le terrain.",
+  alternates: { canonical: "/a-propos" },
 };
-
-const valueIcons = [HandHeart, UsersRound, MapPinned, ShieldCheck];
-
-const teamPlaceholders = [
-  { role: "Présidence", initials: "P" },
-  { role: "Trésorerie", initials: "T" },
-  { role: "Secrétariat", initials: "S" },
-  { role: "Coordination bénévole", initials: "C" },
-] as const;
 
 export default function AboutPage() {
   return (
     <>
-      <section className="relative overflow-hidden bg-encre text-white">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(59,130,246,0.35),transparent_35%),radial-gradient(circle_at_80%_10%,rgba(217,119,6,0.25),transparent_30%)]" />
-        <div className="container-bz relative grid min-h-[72vh] items-center gap-12 py-28 lg:grid-cols-[1fr_0.85fr] lg:py-36">
-          <FadeUp>
-            <h1 className="sr-only">Qui sommes-nous ?</h1>
-            <SectionIntro
-              label="Notre histoire"
-              title="Qui sommes-nous ?"
-              description="BZ Family est une association de quartier née d'une conviction simple : quand les habitants s'organisent ensemble, la solidarité devient plus proche, plus humaine et plus efficace."
-              theme="dark"
-            />
-            <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-              <Button variant="accent" size="lg" asChild>
-                <Link href="/devenir-benevole">Devenir bénévole</Link>
-              </Button>
-              <Button variant="inverse" size="lg" asChild>
-                <Link href="/contact">Nous contacter</Link>
-              </Button>
-            </div>
-          </FadeUp>
+      <PageHero
+        kicker="L'association"
+        title="Nés ici."
+        accent="Engagés ici."
+        intro="BZ Family est une association de quartier créée par des habitants de Bourtzwiller, à Mulhouse. Notre conviction : personne ne connaît mieux un quartier que ceux qui y vivent."
+        image={IMG.hero}
+        imageAlt="Habitants de Bourtzwiller réunis"
+      />
 
-          <FadeUp delay={0.15}>
-            <div className="glass glow-primary rounded-[2rem] p-4">
-              <MediaImage
-                src={siteImages.about}
-                alt="Membres de BZ Family réunis autour d'une action associative"
-                priority
-                containerClassName="aspect-[4/5] rounded-[1.5rem]"
-              />
-            </div>
-          </FadeUp>
+      <section className="section-padding">
+        <div className="container-bz grid gap-14 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <p className="kicker">Notre slogan</p>
+            <p className="display mt-6 text-[clamp(2.6rem,5vw,5rem)]">
+              Ensemble, faisons grandir <span className="serif-accent text-signal-deep">notre quartier.</span>
+            </p>
+          </div>
+          <div className="space-y-6 text-lg leading-relaxed text-encre/70 lg:col-span-6 lg:col-start-7">
+            <p>
+              Tout part d&apos;un constat simple : les besoins du quartier sont réels, et les habitants ont l&apos;énergie
+              pour y répondre. BZ Family donne un cadre à cette énergie.
+            </p>
+            <p>
+              Aide aux devoirs, accompagnement des jeunes, ateliers de français pour les mamans, colis alimentaires : les
+              actions du quotidien. Liga del Pueblo, Bendo 2 Bandeja, Tournoi Inter-Quartier : les moments qui
+              rassemblent tout le monde.
+            </p>
+            <p>
+              Plus de <strong className="text-encre">5 000 personnes</strong> ont déjà été touchées par nos actions.
+            </p>
+          </div>
         </div>
       </section>
 
-      <section className="section-padding bg-white">
-        <div className="container-bz">
-          <SectionIntro
-            label="Repères"
-            title="Une association construite sur le terrain"
-            description="Notre histoire avance par étapes : des premières initiatives citoyennes à une structure capable d'accompagner durablement les familles."
-          />
+      <KeyFigures />
 
-          <div className="relative mx-auto max-w-5xl before:absolute before:bottom-4 before:left-[1.15rem] before:top-4 before:w-px before:bg-gradient-to-b before:from-primary before:via-primary/35 before:to-transparent md:before:left-[8.45rem]">
-            {aboutTimeline.map((item, index) => (
-              <FadeUp key={item.year} delay={index * 0.08}>
-                <article className="relative grid gap-5 pb-12 pl-14 last:pb-0 md:grid-cols-[7rem_1fr] md:gap-12 md:pl-0">
-                  <span className="absolute left-3 top-2 z-10 h-3.5 w-3.5 rounded-full border-[3px] border-white bg-primary shadow-[0_0_0_5px_rgba(30,64,175,0.12)] md:left-[8rem]" />
-                  <span className="font-display text-3xl font-bold text-primary md:text-right">
-                    {item.year}
-                  </span>
-                  <div className="rounded-2xl border border-line bg-papier-deep p-6 transition-transform duration-300 hover:-translate-y-1 md:p-8">
-                    <h2 className="font-display text-2xl font-bold text-encre">
-                      {item.title}
-                    </h2>
-                    <p className="mt-4 leading-relaxed text-muted-foreground">
-                      {item.text}
-                    </p>
-                  </div>
-                </article>
-              </FadeUp>
+      <section className="section-padding">
+        <div className="container-bz">
+          <p className="kicker">Nos valeurs</p>
+          <LineReveal className="display mt-6 text-display-md" lines={["Ce qui nous", <span key="v" className="serif-accent text-signal-deep">tient ensemble.</span>]} />
+          <div className="mt-14 grid gap-px overflow-hidden rounded-[28px] border border-encre/10 bg-encre/10 sm:grid-cols-2 lg:grid-cols-4">
+            {aboutValues.map((v, i) => (
+              <Reveal key={v.title} delay={i * 0.06} className="bg-papier p-8">
+                <span className="display text-5xl text-signal-deep">{String(i + 1).padStart(2, "0")}</span>
+                <h3 className="display mt-8 text-4xl">{v.title}</h3>
+                <p className="mt-3 text-encre/65">{v.text}</p>
+              </Reveal>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="section-padding bg-papier">
-        <div className="container-bz grid gap-12 lg:grid-cols-2 lg:items-center">
-          <FadeUp>
-            <SectionIntro
-              label="Mission & vision"
-              title="Agir maintenant, construire durablement"
-              description="BZ Family répond aux urgences du quotidien tout en créant des espaces où chacun peut participer à la vie du quartier."
-            />
-            <div className="grid gap-5">
-              <div className="rounded-2xl border border-line bg-white p-7 shadow-card">
-                <HeartHandshake className="mb-5 h-8 w-8 text-primary" />
-                <h2 className="font-display text-2xl font-bold text-encre">Notre mission</h2>
-                <p className="mt-4 leading-relaxed text-muted-foreground">
-                  Soutenir les familles, accompagner les enfants et renforcer le lien
-                  social grâce à des actions concrètes, accessibles et régulières.
-                </p>
-              </div>
-              <div className="rounded-2xl border border-line bg-white p-7 shadow-card">
-                <MapPinned className="mb-5 h-8 w-8 text-accent" />
-                <h2 className="font-display text-2xl font-bold text-encre">Notre vision</h2>
-                <p className="mt-4 leading-relaxed text-muted-foreground">
-                  Faire du quartier un lieu plus solidaire, où les habitants ne sont
-                  pas seulement bénéficiaires, mais aussi acteurs des solutions.
-                </p>
-              </div>
+      <section className="section-padding bg-encre text-papier">
+        <div className="container-bz grid gap-14 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <p className="kicker text-papier/70">Notre parcours</p>
+            <LineReveal className="display mt-6 text-display-md" lines={["Pas à pas,", <span key="p" className="serif-accent text-signal">ensemble.</span>]} />
+            <div className="relative mt-10 hidden aspect-[4/5] overflow-hidden rounded-[24px] lg:block">
+              <Image src={IMG.equipe} alt="L'équipe de BZ Family" fill sizes="40vw" className="photo object-cover" />
             </div>
-          </FadeUp>
-
-          <FadeUp delay={0.15}>
-            <MediaImage
-              src={siteImages.about}
-              alt="Bénévoles et habitants mobilisés lors d'une action BZ Family"
-              containerClassName="aspect-[4/5] rounded-[2rem] shadow-card"
-            />
-          </FadeUp>
-        </div>
-      </section>
-
-      <section className="section-padding bg-white">
-        <div className="container-bz">
-          <SectionIntro
-            label="Valeurs"
-            title="Ce qui guide chaque action"
-            description="Nos valeurs ne sont pas des slogans : elles structurent la manière dont nous accueillons, décidons et agissons."
-            align="center"
-          />
-          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
-            {aboutValues.map((value, index) => {
-              const Icon = valueIcons[index];
-              return (
-                <FadeUp key={value.title} delay={index * 0.08}>
-                  <article className="h-full rounded-2xl border border-line bg-papier-deep p-6 transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-card">
-                    <Icon className="mb-5 h-8 w-8 text-primary" />
-                    <h2 className="font-display text-xl font-bold text-encre">
-                      {value.title}
-                    </h2>
-                    <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                      {value.text}
-                    </p>
-                  </article>
-                </FadeUp>
-              );
-            })}
           </div>
-        </div>
-      </section>
-
-      <section className="section-padding bg-encre text-white">
-        <div className="container-bz">
-          <SectionIntro
-            label="Bureau & bénévoles"
-            title="Une équipe locale, disponible et engagée"
-            description="Les noms et portraits seront ajoutés après validation par l'association. Cette présentation permet déjà de visualiser la composition du bureau sans inventer d'informations."
-            theme="dark"
-          />
-
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {teamPlaceholders.map((member, index) => (
-              <FadeUp key={member.role} delay={index * 0.08}>
-                <article className="h-full rounded-2xl border border-white/10 bg-white/5 p-6 transition-colors hover:bg-white/10">
-                  <div className="flex h-16 w-16 items-center justify-center rounded-full bg-white/10 text-lg font-bold text-accent">
-                    {member.initials}
-                  </div>
-                  <h2 className="mt-6 font-display text-xl font-bold text-white">
-                    Membre à confirmer
-                  </h2>
-                  <p className="mt-2 text-sm text-white/60">{member.role}</p>
-                  <UserRound className="mt-6 h-5 w-5 text-white/35" aria-hidden="true" />
-                </article>
-              </FadeUp>
+          <ol className="lg:col-span-6 lg:col-start-7">
+            {aboutTimeline.map((t) => (
+              <Reveal as="li" key={t.title} className="grid grid-cols-[7rem_1fr] gap-6 border-t border-papier/10 py-8 sm:grid-cols-[9rem_1fr]">
+                <span className="display text-2xl text-signal sm:text-3xl">{t.year}</span>
+                <div>
+                  <h3 className="display text-3xl sm:text-4xl">{t.title}</h3>
+                  <p className="mt-2 text-papier/65">{t.text}</p>
+                </div>
+              </Reveal>
             ))}
-          </div>
+          </ol>
         </div>
       </section>
 
-      <section className="section-padding bg-accent text-white">
-        <div className="container-bz">
-          <FadeUp>
-            <div className="grid items-end gap-10 lg:grid-cols-[1fr_auto]">
-              <div>
-                <p className="kicker mb-5 text-white/80">Agir avec nous</p>
-                <h2 className="max-w-4xl font-display text-[clamp(2.5rem,6vw,4.75rem)] font-bold leading-[1.02] tracking-tight">
-                  Chaque engagement peut faire grandir la solidarité du quartier.
-                </h2>
-                <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/80">
-                  Rejoignez les bénévoles de BZ Family ou contactez l&apos;association pour
-                  proposer une idée, un partenariat ou une action locale.
-                </p>
-              </div>
-              <div className="flex flex-col gap-3 sm:flex-row lg:flex-col">
-                <Button variant="inverse" size="lg" asChild>
-                  <Link href="/devenir-benevole">
-                    Devenir bénévole <ArrowRight aria-hidden="true" />
-                  </Link>
-                </Button>
-                <Button variant="inverse" size="lg" asChild>
-                  <Link href="/contact">Nous contacter</Link>
-                </Button>
-              </div>
-            </div>
-          </FadeUp>
-        </div>
-      </section>
+      <div id="preuves">
+        <ProofTimeline />
+      </div>
+      <QuartierMap />
+      <CtaBand />
     </>
   );
 }

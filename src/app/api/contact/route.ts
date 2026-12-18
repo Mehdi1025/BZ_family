@@ -4,10 +4,10 @@ import prisma from "@/lib/prisma";
 import { sendContactNotificationEmail } from "@/lib/resend";
 
 const schema = z.object({
-  name: z.string().min(2),
-  email: z.string().email(),
-  subject: z.string().min(3),
-  message: z.string().min(10),
+  name: z.string().trim().min(2).max(120),
+  email: z.string().trim().email().max(200),
+  subject: z.string().trim().min(3).max(200),
+  message: z.string().trim().min(10).max(5000),
 });
 
 export async function POST(request: Request) {
@@ -38,7 +38,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ success: true, id: contactMessage.id });
   } catch (error) {
     if (error instanceof z.ZodError) {
-      return NextResponse.json({ error: error.errors }, { status: 400 });
+      return NextResponse.json({ error: "Données invalides" }, { status: 400 });
     }
 
     console.error("Contact error:", error);

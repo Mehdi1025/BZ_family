@@ -11,10 +11,10 @@ function getResend() {
 }
 
 export const FROM_EMAIL =
-  process.env.RESEND_FROM_EMAIL ?? "contact@bzfamily.org";
+  process.env.RESEND_FROM_EMAIL ?? "contact@bzfamily.fr";
 
 export const ADMIN_EMAIL =
-  process.env.ADMIN_EMAIL ?? "admin@bzfamily.org";
+  process.env.ADMIN_EMAIL ?? "contact@bzfamily.fr";
 
 function escapeHtml(value: string) {
   return value

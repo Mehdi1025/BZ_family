@@ -1,26 +1,18 @@
 import type { MetadataRoute } from "next";
-import { siteConfig } from "@/lib/utils";
+import { siteConfig } from "@/lib/site";
+import { getActions, getArticles, getEvents } from "@/lib/content/queries";
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = siteConfig.url;
+export const revalidate = 3600;
 
-  const staticPages = [
-    "",
-    "/a-propos",
-    "/nos-actions",
-    "/evenements",
-    "/actualites",
-    "/galerie",
-    "/devenir-benevole",
-    "/faire-un-don",
-    "/partenaires",
-    "/contact",
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const base = siteConfig.url;
+  const now = new Date();
+  const pages = ["", "/a-propos", "/nos-actions", "/evenements", "/actualites", "/galerie", "/devenir-benevole", "/faire-un-don", "/partenaires", "/contact", "/mentions-legales", "/politique-confidentialite"];
+  const [actions, events, articles] = await Promise.all([getActions(), getEvents(), getArticles()]);
+  return [
+    ...pages.map((p) => ({ url: `${base}${p}`, lastModified: now, changeFrequency: "weekly" as const, priority: p === "" ? 1 : 0.7 })),
+    ...actions.map((a) => ({ url: `${base}/nos-actions/${a.slug}`, lastModified: now, priority: 0.6 })),
+    ...events.map((e) => ({ url: `${base}/evenements/${e.slug}`, lastModified: now, priority: 0.6 })),
+    ...articles.map((a) => ({ url: `${base}/actualites/${a.slug}`, lastModified: new Date(a.publishedAt), priority: 0.5 })),
   ];
-
-  return staticPages.map((path) => ({
-    url: `${baseUrl}${path}`,
-    lastModified: new Date(),
-    changeFrequency: path === "" ? "weekly" : "monthly",
-    priority: path === "" ? 1 : 0.8,
-  }));
 }

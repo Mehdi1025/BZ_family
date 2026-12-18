@@ -5,38 +5,31 @@ import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
   [
-    "group/btn inline-flex items-center justify-center gap-2 whitespace-nowrap",
-    "rounded-lg font-sans font-semibold",
-    "transition-all duration-200 ease-press",
-    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
-    "disabled:pointer-events-none disabled:opacity-50",
+    "group/btn relative inline-flex items-center justify-center gap-2 whitespace-nowrap",
+    "rounded-full font-sans font-semibold tracking-tight",
+    "transition-[background-color,color,border-color,transform,box-shadow] duration-300 ease-press",
+    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal focus-visible:ring-offset-2 focus-visible:ring-offset-papier",
+    "disabled:pointer-events-none disabled:opacity-50 active:scale-[0.97]",
     "[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
-    "[&_svg]:transition-transform [&_svg]:duration-200",
+    "[&_svg]:transition-transform [&_svg]:duration-300",
     "hover:[&_svg:last-child]:translate-x-0.5",
   ].join(" "),
   {
     variants: {
       variant: {
-        default:
-          "bg-primary text-white shadow-soft hover:bg-primary/90 hover:shadow-lift active:scale-[0.98]",
-        accent:
-          "bg-accent text-white shadow-soft hover:bg-accent/90 hover:shadow-lift active:scale-[0.98]",
-        accentWarm:
-          "bg-jaune text-encre shadow-soft hover:brightness-105 active:scale-[0.98]",
-        outline:
-          "border border-line bg-white text-encre hover:border-primary hover:text-primary",
-        inverse:
-          "border border-white/40 bg-transparent text-white hover:bg-white hover:text-primary",
-        secondary:
-          "bg-papier-deep text-encre hover:bg-line/60",
-        ghost:
-          "text-encre hover:text-primary underline-offset-4 hover:underline",
-        link: "text-primary underline-offset-4 hover:underline hover:text-primary/80",
+        default: "bg-encre text-papier hover:bg-signal hover:text-encre",
+        accent: "bg-signal text-encre hover:bg-encre hover:text-papier",
+        accentWarm: "bg-jaune text-encre hover:bg-encre hover:text-papier",
+        outline: "border border-encre/20 bg-transparent text-encre hover:border-encre hover:bg-encre hover:text-papier",
+        inverse: "border border-papier/30 bg-transparent text-papier hover:bg-papier hover:text-encre",
+        secondary: "bg-papier-deep text-encre hover:bg-line",
+        ghost: "text-encre hover:text-signal-deep",
+        link: "text-signal-deep underline-offset-4 hover:underline",
       },
       size: {
-        default: "h-11 px-5 text-sm",
+        default: "h-11 px-6 text-sm",
         sm: "h-9 px-4 text-xs",
-        lg: "h-12 px-7 text-base",
+        lg: "h-14 px-8 text-base",
         icon: "h-10 w-10",
       },
     },

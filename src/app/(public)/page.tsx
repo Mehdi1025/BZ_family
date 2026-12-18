@@ -1,42 +1,74 @@
-﻿import type { Metadata } from "next";
-import { ScrollProgress } from "@/components/shared/ScrollProgress";
-import { Hero } from "@/components/home/Hero";
+import type { Metadata } from "next";
+import { OrbitHero } from "@/components/ui/orbit-hero";
+import { HeroReveal } from "@/components/home/HeroReveal";
+import { ImpactScroller } from "@/components/home/ImpactScroller";
 import { Manifesto } from "@/components/home/Manifesto";
-import { Stats } from "@/components/home/Stats";
-import { Actions } from "@/components/home/Actions";
-import { UpcomingEvents } from "@/components/home/UpcomingEvents";
-import { LatestNews } from "@/components/home/LatestNews";
-import { Testimonials } from "@/components/home/Testimonials";
-import { Partners } from "@/components/home/Partners";
-import { VolunteerCTA } from "@/components/home/VolunteerCTA";
+import { BzScrollComic } from "@/components/ui/bz-scroll-comic";
+import { ActionsStack } from "@/components/home/ActionsStack";
+import { KeyFigures } from "@/components/home/KeyFigures";
+import { Agenda } from "@/components/home/Agenda";
+import { ProofTicker } from "@/components/home/ProofTicker";
+import { FundsFlow } from "@/components/home/FundsFlow";
+import { Spotlight } from "@/components/home/Spotlight";
+import { MicroProjects } from "@/components/home/MicroProjects";
+import { ImpactSimulator } from "@/components/home/ImpactSimulator";
+import { LivingLedger } from "@/components/home/LivingLedger";
+import { SponsorWall } from "@/components/home/SponsorWall";
+import { NewsList } from "@/components/home/NewsList";
+import { Synthesis } from "@/components/home/Synthesis";
+import { Marquee } from "@/components/motion/Marquee";
+import { FloatingDonate } from "@/components/experience/FloatingDonate";
+import { ViewMode } from "@/components/experience/ViewMode";
+import { getActions, getArticles, getEvents, getPartners, splitEvents } from "@/lib/content/queries";
+
+export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: "Accueil",
-  description:
-    "BZ Family — Association de quartier loi 1901. Aide alimentaire, accompagnement scolaire et lien social. Devenez bénévole ou faites un don.",
-  openGraph: {
-    title: "BZ Family — Ensemble, on change le quartier pour de vrai",
-    description:
-      "Association de quartier : nourrir, accompagner, rassembler. 850 familles accompagnées.",
-  },
+  title: { absolute: "BZ Family — Ensemble, faisons grandir notre quartier" },
+  alternates: { canonical: "/" },
 };
 
-export default function HomePage() {
-  return (
+export default async function HomePage() {
+  const [actions, events, articles, partners] = await Promise.all([
+    getActions(),
+    getEvents(),
+    getArticles(),
+    getPartners(),
+  ]);
+  const { upcoming } = splitEvents(events);
+
+  const editorial = (
     <>
-      <ScrollProgress />
-      <Hero />
-      <div className="bg-white text-encre">
-        <Manifesto />
-        <Stats />
-        <Actions />
-        <UpcomingEvents />
-        <LatestNews />
-        <Testimonials />
-        <Partners />
-        <VolunteerCTA />
+      <OrbitHero />
+      <HeroReveal />
+      <div className="border-y border-encre/10 py-5">
+        <Marquee
+          className="display text-4xl sm:text-5xl"
+          items={actions.map((a) => a.title).concat(["Liga del Pueblo", "Bendo 2 Bandeja", "Bourtzwiller"])}
+        />
       </div>
+      <Manifesto />
+      <BzScrollComic />
+      <ImpactScroller />
+      <ActionsStack actions={actions} />
+      <KeyFigures />
+      <Agenda events={upcoming} />
+      <ProofTicker />
+      <FundsFlow />
+      <Spotlight />
+      <MicroProjects />
+      <ImpactSimulator />
+      <LivingLedger />
+      <SponsorWall partners={partners} />
+      <NewsList articles={articles} />
+      <FloatingDonate />
     </>
   );
-}
 
+  return (
+    <ViewMode
+      editorial={editorial}
+      synthese={<Synthesis actions={actions} events={upcoming} partners={partners} />}
+    />
+  );
+}

@@ -5,34 +5,55 @@ import { sendEventConfirmationEmail } from "@/lib/resend";
 import { formatDate } from "@/lib/utils";
 
 const schema = z.object({
-  eventId: z.string().min(1),
-  firstName: z.string().min(2),
-  lastName: z.string().min(2),
-  email: z.string().email(),
-  phone: z.string().min(10),
+  eventId: z.string().min(1).max(64),
+  firstName: z.string().trim().min(2).max(80),
+  lastName: z.string().trim().min(2).max(80),
+  email: z.string().trim().toLowerCase().email().max(200),
+  phone: z.string().trim().min(10).max(25),
 });
 
+class RegistrationError extends Error {
+  constructor(public status: number, message: string) {
+    super(message);
+  }
+}
+
 export async function POST(request: Request) {
+  if (!process.env.DATABASE_URL) {
+    return NextResponse.json({ error: "Inscriptions en ligne indisponibles" }, { status: 503 });
+  }
+
+  let data: z.infer<typeof schema>;
   try {
-    const body = await request.json();
-    const data = schema.parse(body);
+    data = schema.parse(await request.json());
+  } catch {
+    return NextResponse.json({ error: "Données invalides" }, { status: 400 });
+  }
 
-    const event = await prisma.event.findUnique({
-      where: { id: data.eventId },
-    });
+  try {
+    const { registration, event } = await prisma.$transaction(async (tx) => {
+      const event = await tx.event.findUnique({ where: { id: data.eventId } });
+      if (!event) throw new RegistrationError(404, "Événement introuvable");
 
-    if (!event) {
-      return NextResponse.json({ error: "Événement introuvable" }, { status: 404 });
-    }
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      if (event.date < today) throw new RegistrationError(400, "Événement terminé");
 
-    if (event.registeredCount >= event.capacity) {
-      return NextResponse.json({ error: "Événement complet" }, { status: 400 });
-    }
+      const duplicate = await tx.registration.findFirst({
+        where: { eventId: event.id, email: data.email, status: { not: "CANCELLED" } },
+      });
+      if (duplicate) throw new RegistrationError(409, "Tu es déjà inscrit·e à cet événement");
 
-    const registration = await prisma.$transaction(async (tx) => {
-      const reg = await tx.registration.create({
+      // Incrément conditionnel : évite le sur-booking en cas d'inscriptions simultanées.
+      const updated = await tx.event.updateMany({
+        where: { id: event.id, registeredCount: { lt: event.capacity } },
+        data: { registeredCount: { increment: 1 } },
+      });
+      if (updated.count === 0) throw new RegistrationError(409, "Événement complet");
+
+      const registration = await tx.registration.create({
         data: {
-          eventId: data.eventId,
+          eventId: event.id,
           firstName: data.firstName,
           lastName: data.lastName,
           email: data.email,
@@ -40,27 +61,25 @@ export async function POST(request: Request) {
           status: "CONFIRMED",
         },
       });
+      return { registration, event };
+    });
 
-      await tx.event.update({
-        where: { id: data.eventId },
-        data: { registeredCount: { increment: 1 } },
+    try {
+      await sendEventConfirmationEmail({
+        to: data.email,
+        firstName: data.firstName,
+        eventTitle: event.title,
+        eventDate: formatDate(event.date),
+        eventLocation: event.location,
       });
-
-      return reg;
-    });
-
-    await sendEventConfirmationEmail({
-      to: data.email,
-      firstName: data.firstName,
-      eventTitle: event.title,
-      eventDate: formatDate(event.date),
-      eventLocation: event.location,
-    });
+    } catch (mailError) {
+      console.error("Event confirmation email error:", mailError);
+    }
 
     return NextResponse.json({ success: true, id: registration.id });
   } catch (error) {
-    if (error instanceof z.ZodError) {
-      return NextResponse.json({ error: error.errors }, { status: 400 });
+    if (error instanceof RegistrationError) {
+      return NextResponse.json({ error: error.message }, { status: error.status });
     }
     console.error("Register event error:", error);
     return NextResponse.json({ error: "Erreur serveur" }, { status: 500 });

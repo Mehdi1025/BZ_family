@@ -1,38 +1,52 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CheckCircle } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { LineReveal } from "@/components/motion/LineReveal";
+import { LivingLedger } from "@/components/home/LivingLedger";
+import { ImpactCertificate } from "@/components/experience/ImpactCertificate";
+import { confirmFromSession } from "@/lib/donations/confirm";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Merci pour votre don",
-  description:
-    "Votre don a bien été enregistré. Merci pour votre générosité et votre soutien aux actions de BZ Family.",
+  title: "Merci pour ton don",
+  robots: { index: false },
 };
 
-export default function DonationSuccessPage() {
+type Props = { searchParams: Promise<{ session_id?: string }> };
+
+export default async function DonationSuccessPage({ searchParams }: Props) {
+  const { session_id } = await searchParams;
+  const donation = await confirmFromSession(session_id);
+
   return (
-    <section className="section-padding bg-papier">
-      <div className="container-bz mx-auto max-w-2xl text-center">
-        <div className="rounded-[2rem] border border-line bg-white p-10 shadow-card">
-          <CheckCircle className="mx-auto mb-6 h-16 w-16 text-green-500" />
-          <p className="kicker mb-5 justify-center">Don confirmé</p>
-          <h1 className="font-display text-4xl font-bold text-encre">
-            Merci pour votre don !
-          </h1>
-          <p className="mt-5 text-lg leading-relaxed text-muted-foreground">
-            Votre générosité nous permet de continuer nos actions solidaires.
-            Un email de confirmation vous a été envoyé.
-          </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
-            <Button asChild>
-              <Link href="/">Retour à l&apos;accueil</Link>
-            </Button>
-            <Button variant="outline" asChild>
-              <Link href="/nos-actions">Voir nos actions</Link>
-            </Button>
-          </div>
-        </div>
-      </div>
-    </section>
+    <>
+      <section className="container-bz pb-16 pt-32 lg:pt-44">
+        <p className="kicker">Don {donation ? "confirmé" : "reçu"}</p>
+        <LineReveal
+          as="h1"
+          immediate
+          className="display mt-7 text-display-lg"
+          lines={["Merci.", <span key="m" className="serif-accent text-signal-deep">Vraiment.</span>]}
+        />
+        <p className="mt-8 max-w-xl text-xl text-encre/70">
+          {donation
+            ? `Ton point vient de s'allumer dans le Grand Livre : entrée n° ${String(donation.n).padStart(4, "0")}. Un e-mail de confirmation t'a été envoyé.`
+            : "Ton paiement est en cours de confirmation. Tu recevras un e-mail dès qu'il sera validé."}
+        </p>
+      </section>
+
+      {donation && <ImpactCertificate donation={donation} />}
+
+      <LivingLedger highlightId={donation?.id} />
+
+      <section className="container-bz flex flex-wrap gap-3 py-16">
+        <Link href="/" className="inline-flex h-14 items-center rounded-full bg-encre px-7 font-bold text-papier">
+          Retour à l&apos;accueil
+        </Link>
+        <Link href="/nos-actions" className="inline-flex h-14 items-center rounded-full border border-encre/20 px-7 font-semibold">
+          Voir nos actions
+        </Link>
+      </section>
+    </>
   );
 }

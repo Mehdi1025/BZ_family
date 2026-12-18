@@ -1,202 +1,149 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { X } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { MediaImage } from "@/components/shared/MediaImage";
+import Image from "next/image";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { getLenis } from "@/components/experience/SmoothScroll";
+import type { GalleryItem } from "@/lib/content/types";
 import { cn } from "@/lib/utils";
 
-export type GalleryItem = {
-  id: string;
-  title: string;
-  category: string;
-  src: string;
-};
+export function GalleryClient({ items }: { items: GalleryItem[] }) {
+  const filters = useMemo(() => ["Tout", ...Array.from(new Set(items.map((i) => i.category)))], [items]);
+  const [filter, setFilter] = useState("Tout");
+  const [index, setIndex] = useState<number | null>(null);
+  const visible = useMemo(() => (filter === "Tout" ? items : items.filter((i) => i.category === filter)), [filter, items]);
+  const current = index !== null ? visible[index] : null;
 
-type GalleryClientProps = {
-  items: GalleryItem[];
-};
-
-export function GalleryClient({ items }: GalleryClientProps) {
-  const filters = useMemo(
-    () => ["Tout", ...Array.from(new Set(items.map((item) => item.category)))],
-    [items]
+  const step = useCallback(
+    (d: number) => setIndex((i) => (i === null ? i : (i + d + visible.length) % visible.length)),
+    [visible.length]
   );
-  const [activeFilter, setActiveFilter] = useState<string>("Tout");
-  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
-
-  const visibleItems = useMemo(() => {
-    if (activeFilter === "Tout") return items;
-    return items.filter((item) => item.category === activeFilter);
-  }, [activeFilter, items]);
-
-  const selected =
-    selectedIndex !== null ? visibleItems[selectedIndex] ?? null : null;
 
   useEffect(() => {
-    if (selectedIndex === null || !visibleItems.length) return;
-
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        setSelectedIndex(null);
-        return;
-      }
-
-      if (event.key === "ArrowRight") {
-        event.preventDefault();
-        setSelectedIndex((current) => {
-          if (current === null) return 0;
-          return (current + 1) % visibleItems.length;
-        });
-      }
-
-      if (event.key === "ArrowLeft") {
-        event.preventDefault();
-        setSelectedIndex((current) => {
-          if (current === null) return 0;
-          return (current - 1 + visibleItems.length) % visibleItems.length;
-        });
-      }
-    }
-
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [selectedIndex, visibleItems.length]);
+    if (index === null) return;
+    const lenis = getLenis();
+    lenis?.stop();
+    document.documentElement.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIndex(null);
+      if (e.key === "ArrowRight") step(1);
+      if (e.key === "ArrowLeft") step(-1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.documentElement.style.overflow = "";
+      lenis?.start();
+    };
+  }, [index, step]);
 
   return (
-    <>
-      <div className="mb-10 flex flex-wrap gap-3">
-        {filters.map((filter) => (
+    <section className="container-bz pb-28">
+      <div className="mb-10 flex flex-wrap gap-2" role="tablist" aria-label="Filtrer la galerie">
+        {filters.map((f) => (
           <button
-            key={filter}
-            type="button"
+            key={f}
+            role="tab"
+            aria-selected={filter === f}
             onClick={() => {
-              setActiveFilter(filter);
-              setSelectedIndex(null);
+              setFilter(f);
+              setIndex(null);
             }}
             className={cn(
-              "rounded-full border px-5 py-2 text-sm font-semibold transition-all",
-              activeFilter === filter
-                ? "border-primary bg-primary text-white shadow-soft"
-                : "border-line bg-white text-muted-foreground hover:border-primary hover:text-primary"
+              "h-11 rounded-full border px-5 text-sm font-semibold transition-colors",
+              filter === f ? "border-encre bg-encre text-papier" : "border-encre/15 hover:border-encre"
             )}
           >
-            {filter}
+            {f}
           </button>
         ))}
       </div>
 
-      {visibleItems.length === 0 ? (
-        <div className="rounded-[1.75rem] border border-dashed border-line bg-white px-6 py-14 text-center text-muted-foreground shadow-soft">
-          Aucun média n&apos;a encore été ajouté dans la galerie.
-        </div>
-      ) : (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {visibleItems.map((item, index) => (
-            <button
+      <motion.ul layout className="columns-1 gap-4 sm:columns-2 lg:columns-3">
+        <AnimatePresence mode="popLayout">
+          {visible.map((item, i) => (
+            <motion.li
+              layout
               key={item.id}
-              type="button"
-              onClick={() => setSelectedIndex(index)}
-              className={cn(
-                "group overflow-hidden rounded-[1.75rem] border border-line bg-white text-left shadow-soft transition-all hover:-translate-y-1 hover:shadow-card",
-                index % 5 === 0 && "lg:row-span-2"
-              )}
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.96 }}
+              transition={{ duration: 0.4 }}
+              className="mb-4 break-inside-avoid"
             >
-              <MediaImage
-                src={item.src}
-                alt={item.title}
-                containerClassName={cn(
-                  "aspect-[4/3]",
-                  index % 5 === 0 && "lg:aspect-[4/5]"
-                )}
-                sizes="(max-width: 768px) 100vw, 33vw"
-              />
-              <div className="p-5">
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
-                  {item.category}
-                </p>
-                <h2 className="mt-2 font-display text-xl font-bold text-encre">
-                  {item.title}
-                </h2>
-              </div>
-            </button>
+              <button
+                type="button"
+                onClick={() => setIndex(i)}
+                data-cursor="Voir"
+                className="group relative block w-full overflow-hidden rounded-[20px] text-left"
+                aria-label={`Agrandir : ${item.title}`}
+              >
+                <Image
+                  src={item.src}
+                  alt={item.title}
+                  width={900}
+                  height={i % 3 === 1 ? 1100 : 700}
+                  sizes="(max-width:640px) 100vw, (max-width:1024px) 50vw, 33vw"
+                  className={cn("photo w-full object-cover group-hover:scale-105", i % 3 === 1 ? "aspect-[4/5]" : "aspect-[4/3]")}
+                />
+                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-encre/80 to-transparent p-5 pt-14 text-papier opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-focus-visible:opacity-100">
+                  <span className="block text-xs uppercase tracking-[0.18em] text-papier/60">{item.category}</span>
+                  <span className="display text-2xl">{item.title}</span>
+                </span>
+              </button>
+            </motion.li>
           ))}
-        </div>
-      )}
+        </AnimatePresence>
+      </motion.ul>
 
-      {selected && (
-        <div
-          className="fixed inset-0 z-[80] flex items-center justify-center bg-encre/90 p-4 backdrop-blur-sm"
-          role="dialog"
-          aria-modal="true"
-          onClick={() => setSelectedIndex(null)}
-        >
-          <div
-            className="relative w-full max-w-5xl overflow-hidden rounded-[2rem] bg-white shadow-2xl"
-            onClick={(event) => event.stopPropagation()}
+      <AnimatePresence>
+        {current && (
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label={current.title}
+            className="fixed inset-0 z-[85] flex flex-col bg-encre/95 text-papier backdrop-blur"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setIndex(null)}
           >
-            <Button
-              type="button"
-              variant="secondary"
-              size="icon"
-              className="absolute right-4 top-4 z-10 rounded-full"
-              onClick={() => setSelectedIndex(null)}
-              aria-label="Fermer l'image"
-            >
-              <X />
-            </Button>
-            {visibleItems.length > 1 && (
-              <>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  className="absolute left-4 top-1/2 z-10 -translate-y-1/2 rounded-full px-4"
-                  onClick={() =>
-                    setSelectedIndex((current) => {
-                      if (current === null) return 0;
-                      return (current - 1 + visibleItems.length) % visibleItems.length;
-                    })
-                  }
-                  aria-label="Image précédente"
-                >
-                  ←
-                </Button>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  className="absolute right-20 top-1/2 z-10 -translate-y-1/2 rounded-full px-4"
-                  onClick={() =>
-                    setSelectedIndex((current) => {
-                      if (current === null) return 0;
-                      return (current + 1) % visibleItems.length;
-                    })
-                  }
-                  aria-label="Image suivante"
-                >
-                  →
-                </Button>
-              </>
-            )}
-            <MediaImage
-              src={selected.src}
-              alt={selected.title}
-              containerClassName="aspect-[16/10]"
-              sizes="90vw"
-            />
-            <div className="p-6">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
-                {selected.category}
+            <div className="flex items-center justify-between p-5">
+              <p className="text-sm text-papier/60">
+                {(index ?? 0) + 1} / {visible.length} · {current.category}
               </p>
-              <h2 className="mt-2 font-display text-2xl font-bold text-encre">
-                {selected.title}
-              </h2>
-              <p className="mt-3 text-sm text-muted-foreground">
-                Navigation clavier : flèches gauche/droite pour parcourir, Échap pour fermer.
-              </p>
+              <button className="flex h-12 w-12 items-center justify-center rounded-full border border-papier/20" aria-label="Fermer" onClick={() => setIndex(null)}>
+                <X className="h-5 w-5" />
+              </button>
             </div>
-          </div>
-        </div>
-      )}
-    </>
+            <div className="relative flex-1" onClick={(e) => e.stopPropagation()}>
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={current.id}
+                  initial={{ opacity: 0, scale: 0.97 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.97 }}
+                  className="absolute inset-4 sm:inset-10"
+                >
+                  <Image src={current.src} alt={current.title} fill sizes="100vw" className="object-contain" />
+                </motion.div>
+              </AnimatePresence>
+              {visible.length > 1 && (
+                <>
+                  <button onClick={() => step(-1)} aria-label="Photo précédente" className="absolute left-3 top-1/2 flex h-14 w-14 -translate-y-1/2 items-center justify-center rounded-full bg-papier text-encre">
+                    <ChevronLeft className="h-6 w-6" />
+                  </button>
+                  <button onClick={() => step(1)} aria-label="Photo suivante" className="absolute right-3 top-1/2 flex h-14 w-14 -translate-y-1/2 items-center justify-center rounded-full bg-papier text-encre">
+                    <ChevronRight className="h-6 w-6" />
+                  </button>
+                </>
+              )}
+            </div>
+            <p className="display p-5 text-center text-3xl">{current.title}</p>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </section>
   );
 }

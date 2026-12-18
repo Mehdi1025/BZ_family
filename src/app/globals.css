@@ -1,133 +1,301 @@
 @import "tailwindcss";
-@config "../../tailwind.config.ts";
 
-@theme inline {
-  --color-primary-glow: #60a5fa;
-  --font-sans: var(--font-sans);
-  --font-display: var(--font-display);
+/* ──────────────────────────────────────────────────────────────
+   BZ FAMILY — Design system « Affiche de quartier »
+   Encre · Papier · Signal. Typo condensée + serif italique.
+   Les anciens noms de tokens (primary, accent, encre, line…)
+   sont conservés pour que le back-office continue de fonctionner.
+   ────────────────────────────────────────────────────────────── */
+
+@theme {
+  /* Couleurs de marque */
+  --color-encre: #0d0c0a;
+  --color-ink-2: #1a1916;
+  --color-papier: #f2ede3;
+  --color-papier-deep: #e8e1d3;
+  --color-line: #d6cdbc;
+  --color-signal: #ff4f1a;
+  --color-signal-deep: #d13d0b;
+  --color-jaune: #ffc23d;
+  --color-outremer: #2b35d6;
+
+  /* Alias sémantiques (back-office + composants UI) */
+  --color-primary: #d13d0b;
+  --color-primary-glow: #ff7a4d;
+  --color-primary-50: #fff3ee;
+  --color-primary-100: #ffe2d6;
+  --color-primary-200: #ffc2ab;
+  --color-primary-300: #ff9b77;
+  --color-primary-400: #ff7a4d;
+  --color-primary-500: #ff4f1a;
+  --color-primary-600: #d13d0b;
+  --color-primary-700: #a82f08;
+  --color-primary-800: #7f2406;
+  --color-primary-900: #561904;
+  --color-accent: #d13d0b;
+  --color-accent-warm: #a82f08;
+  --color-accent-50: #fff8e8;
+  --color-accent-100: #ffefc7;
+  --color-accent-200: #ffe08f;
+  --color-accent-300: #ffc23d;
+  --color-accent-400: #ffb20f;
+  --color-accent-500: #f59e0b;
+  --color-accent-600: #d97706;
+  --color-accent-700: #b45309;
+  --color-surface: #f7f3ec;
+  --color-surface-muted: #efe9de;
+  --color-foreground: #0d0c0a;
+  --color-foreground-muted: #5d574d;
+  --color-muted: #efe9de;
+  --color-muted-foreground: #5d574d;
+  --color-border: #d6cdbc;
+  --color-input: #cfc5b3;
+  --color-ring: #ff4f1a;
+  --color-background: #f2ede3;
+  --color-card: #fbf8f2;
+  --color-card-foreground: #0d0c0a;
+  --color-destructive: #c62828;
+  --color-destructive-foreground: #ffffff;
+
+  /* Typographie */
+  --font-display: var(--font-bs), "Arial Narrow", system-ui, sans-serif;
+  --font-serif: var(--font-is), Georgia, serif;
+  --font-sans: var(--font-it), system-ui, sans-serif;
+
+  --text-display-sm: clamp(2.5rem, 6vw, 4.5rem);
+  --text-display-sm--line-height: 0.92;
+  --text-display-md: clamp(3.25rem, 9vw, 7.5rem);
+  --text-display-md--line-height: 0.88;
+  --text-display-lg: clamp(4rem, 13.5vw, 13rem);
+  --text-display-lg--line-height: 0.84;
+
+  /* Ombres / easing / rayons */
+  --shadow-soft: 0 1px 2px rgb(13 12 10 / 0.06);
+  --shadow-card: 0 10px 40px -12px rgb(13 12 10 / 0.18);
+  --shadow-lift: 0 24px 60px -20px rgb(13 12 10 / 0.35);
+  --shadow-stamp: 0 4px 0 0 #0d0c0a;
+  --ease-press: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --animate-marquee: marquee var(--marquee-duration, 38s) linear infinite;
+  --animate-float: float 5s ease-in-out infinite;
+
+  @keyframes marquee {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(-50%, 0, 0); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
 }
 
-html {
-  scroll-behavior: smooth;
+/* ─── Base ─────────────────────────────────────────────────── */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  /* Lenis gère le scroll fluide ; on garde un fallback natif. */
+  html:not(.lenis) {
+    scroll-behavior: smooth;
+  }
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+  .lenis.lenis-stopped {
+    overflow: hidden;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--color-papier);
+    color: var(--color-encre);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "ss01", "cv11";
+  }
+
+  ::selection {
+    background: var(--color-signal);
+    color: var(--color-encre);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-signal);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  img {
+    -webkit-user-drag: none;
+  }
+
+  [id] {
+    scroll-margin-top: 6rem;
+  }
 }
 
-body {
-  font-family: var(--font-sans), system-ui, sans-serif;
-  -webkit-font-smoothing: antialiased;
+/* Grain papier, très léger, sans coût de repaint au scroll */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -50%;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
 }
 
-::selection {
-  background: rgba(59, 130, 246, 0.35);
+/* ─── Utilitaires maison ───────────────────────────────────── */
+@utility container-bz {
+  width: 100%;
+  max-width: 1600px;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 3.5rem);
+}
+
+@utility section-padding {
+  padding-block: clamp(5rem, 11vw, 10rem);
+}
+
+@utility kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  &::before {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 999px;
+    background: var(--color-signal);
+    flex: none;
+  }
+}
+
+@utility display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  line-height: 0.88;
+}
+
+@utility serif-accent {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: -0.02em;
+}
+
+/* Direction artistique photo : duotone encre/papier, couleur au survol */
+@utility photo {
+  filter: grayscale(1) contrast(1.08) brightness(0.98);
+  transition: filter 0.9s var(--ease-expo), transform 1.2s var(--ease-expo);
+}
+
+@utility hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility editorial-rule {
+  height: 1px;
+  width: 100%;
+  background: var(--color-line);
+}
+
+@utility text-gradient {
   color: #fff;
 }
 
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 9998;
-  pointer-events: none;
-  opacity: 0.04;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-@layer utilities {
-  .container-bz {
-    @apply mx-auto w-full max-w-[1400px] px-5 sm:px-8 lg:px-12;
-  }
-
-  .section-padding {
-    @apply py-24 lg:py-32 xl:py-40;
-  }
-
-  .kicker {
-    @apply inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.25em] text-zinc-500;
-  }
-
-  .kicker::before {
-    content: "";
-    @apply h-px w-8 bg-gradient-to-r from-primary to-transparent;
-  }
-
-  .text-gradient {
-    @apply bg-gradient-to-r from-white via-white to-zinc-400 bg-clip-text text-transparent;
-  }
-
-  .text-gradient-dark {
-    @apply bg-gradient-to-r from-encre via-encre to-zinc-500 bg-clip-text text-transparent;
-  }
-
-  .text-gradient-accent {
-    @apply bg-gradient-to-r from-primary via-primary-glow to-accent bg-clip-text text-transparent;
-  }
-
-  .glass {
-    @apply border border-white/10 bg-white/5 backdrop-blur-xl;
-  }
-
-  .glow-primary {
-    box-shadow: 0 0 80px rgba(59, 130, 246, 0.15);
-  }
-
-  .hide-scrollbar {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
-  .hide-scrollbar::-webkit-scrollbar {
-    display: none;
-  }
-
-  .editorial-rule {
-    @apply h-px w-full bg-line;
+@utility link-underline {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.5s var(--ease-expo);
+  &:hover {
+    background-size: 100% 1px;
   }
 }
 
+.group:hover .photo,
+.photo-hover:hover .photo {
+  filter: grayscale(0) contrast(1) brightness(1);
+}
+
+/* ─── Contenu riche (articles, actions) ───────────────────── */
 @layer components {
-  .prose {
-    @apply text-foreground-muted;
+  .prose-bz {
+    color: var(--color-foreground-muted);
+    font-size: 1.125rem;
+    line-height: 1.8;
   }
-
-  .prose-lg {
-    @apply text-lg leading-8;
+  .prose-bz > * + * {
+    margin-top: 1.5rem;
   }
-
-  .prose p {
-    @apply mt-6;
+  .prose-bz .lead {
+    font-size: clamp(1.35rem, 2vw, 1.7rem);
+    line-height: 1.45;
+    color: var(--color-encre);
+    font-weight: 500;
   }
-
-  .prose .lead {
-    @apply mt-0 border-l-4 border-primary/40 pl-5 text-xl font-medium leading-9 text-encre;
+  .prose-bz strong {
+    color: var(--color-encre);
+    font-weight: 600;
   }
-
-  .prose a {
-    @apply font-semibold text-primary underline-offset-4 hover:underline;
-  }
-
-  .prose strong {
-    @apply font-semibold text-encre;
+  .prose-bz a {
+    color: var(--color-signal-deep);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 4px;
   }
 }
 
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-.animate-marquee {
-  animation: marquee 35s linear infinite;
-}
-
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-8px); }
-}
-.animate-float {
-  animation: float 4s ease-in-out infinite;
-}
-
+/* ─── Mouvement réduit ─────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after {
+  html:not(.lenis) {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
   }
+}
+
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Impression du dossier mécénat (bouton « Télécharger le PDF ») */
+@media print {
+  @page { margin: 14mm; }
+  body::before { display: none; }
+  body.printing-dossier * { visibility: hidden !important; }
+  body.printing-dossier #dossier-print,
+  body.printing-dossier #dossier-print * { visibility: visible !important; }
+  body.printing-dossier #dossier-print {
+    position: absolute; inset: 0 auto auto 0; width: 100%;
+    box-shadow: none !important; border: 0 !important;
+  }
+  body.printing-dossier .no-print { display: none !important; }
 }

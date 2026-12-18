@@ -1,143 +1,190 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Button } from "@/components/ui/button";
-import { navLinks } from "@/lib/data/mock";
+import { useEffect, useState } from "react";
+import {
+  AnimatePresence,
+  motion,
+  useMotionValueEvent,
+  useScroll,
+} from "framer-motion";
+import { ArrowUpRight } from "lucide-react";
 import { Logo } from "@/components/shared/Logo";
+import { DonateButton } from "@/components/experience/DonationDrawer";
+import { getLenis } from "@/components/experience/SmoothScroll";
+import { Magnetic } from "@/components/motion/Magnetic";
+import { navLinks, siteConfig } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
+const EASE = [0.76, 0, 0.24, 1] as const;
+
 export function Header() {
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
-  const isHome = pathname === "/";
+  // Le menu se referme tout seul quand la page change.
+  const [menuPath, setMenuPath] = useState<string | null>(null);
+  const menuOpen = menuPath === pathname;
+  const [hidden, setHidden] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const { scrollY } = useScroll();
+
+  useMotionValueEvent(scrollY, "change", (y) => {
+    const prev = scrollY.getPrevious() ?? 0;
+    setScrolled(y > 24);
+    setHidden(y > 240 && y > prev && !menuOpen);
+  });
 
   useEffect(() => {
-    document.body.style.overflow = mobileOpen ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [mobileOpen]);
+    const lenis = getLenis();
+    if (menuOpen) {
+      lenis?.stop();
+      document.documentElement.style.overflow = "hidden";
+    } else {
+      lenis?.start();
+      document.documentElement.style.overflow = "";
+    }
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenuPath(null);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 60);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  const transparent = isHome && !scrolled && !mobileOpen;
-  const light = !transparent;
+  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   return (
-    <header
-      className={cn(
-        "inset-x-0 top-0 z-50 transition-all duration-500",
-        isHome ? "fixed" : "sticky",
-        transparent
-          ? "border-transparent bg-transparent"
-          : "border-line bg-white/90 shadow-soft backdrop-blur-md"
-      )}
-    >
-      <div className="container-bz flex h-16 items-center justify-between gap-6 lg:h-[72px]">
-        <Logo
-          href="/"
-          variant={light ? "dark" : "light"}
-          size="sm"
-          showWordmark
-        />
+    <>
+      <motion.header
+        className={cn(
+          "fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-500",
+          scrolled && !menuOpen
+            ? "border-b border-encre/10 bg-papier/80 backdrop-blur-xl"
+            : "border-b border-transparent"
+        )}
+        animate={{ y: hidden ? "-100%" : "0%" }}
+        transition={{ duration: 0.5, ease: EASE }}
+      >
+        <div className="container-bz flex h-[72px] items-center justify-between gap-6 lg:h-20">
+          <Logo href="/" variant={menuOpen ? "light" : "dark"} size="sm" showWordmark />
 
-        <nav className="hidden items-center gap-1 xl:flex">
-          {navLinks.map((link) => {
-            const isActive =
-              link.href === "/"
-                ? pathname === "/"
-                : pathname.startsWith(link.href);
-            return (
+          <nav aria-label="Navigation principale" className="hidden items-center gap-1 xl:flex">
+            {navLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
-                aria-current={isActive ? "page" : undefined}
+                aria-current={isActive(link.href) ? "page" : undefined}
                 className={cn(
-                  "rounded-md px-3 py-2 text-sm font-medium transition-colors",
-                  light
-                    ? isActive
-                      ? "bg-primary/10 text-primary"
-                      : "text-muted-foreground hover:bg-papier-deep hover:text-encre"
-                    : isActive
-                      ? "bg-white/10 text-white"
-                      : "text-white/60 hover:bg-white/5 hover:text-white"
+                  "relative px-3 py-2 text-[13px] font-semibold uppercase tracking-[0.14em] transition-colors",
+                  isActive(link.href) ? "text-encre" : "text-encre/55 hover:text-encre"
                 )}
               >
                 {link.label}
+                {isActive(link.href) && (
+                  <motion.span
+                    layoutId="nav-dot"
+                    className="absolute -bottom-0.5 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-signal"
+                  />
+                )}
               </Link>
-            );
-          })}
-        </nav>
+            ))}
+          </nav>
 
-        <div className="hidden items-center gap-3 lg:flex">
-          <Button variant={light ? "outline" : "inverse"} size="sm" asChild>
-            <Link href="/devenir-benevole">Bénévole</Link>
-          </Button>
-          <Button variant="accent" size="sm" asChild>
-            <Link href="/faire-un-don">Faire un don</Link>
-          </Button>
+          <div className="flex items-center gap-2 sm:gap-3">
+            <Link
+              href="/devenir-benevole"
+              className={cn(
+                "hidden h-11 items-center rounded-full border px-5 text-sm font-semibold transition-colors md:inline-flex",
+                menuOpen
+                  ? "border-papier/25 text-papier hover:bg-papier hover:text-encre"
+                  : "border-encre/15 text-encre hover:bg-encre hover:text-papier"
+              )}
+            >
+              Bénévole
+            </Link>
+            <Magnetic strength={0.25}>
+              <DonateButton className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-full bg-signal px-4 text-sm font-bold text-encre transition-colors hover:bg-encre hover:text-papier sm:px-5">
+                <span className="sm:hidden">Don</span>
+                <span className="hidden sm:inline">Faire un don</span>
+              </DonateButton>
+            </Magnetic>
+            <button
+              type="button"
+              onClick={() => setMenuPath(menuOpen ? null : pathname)}
+              aria-expanded={menuOpen}
+              aria-controls="menu-mobile"
+              aria-label={menuOpen ? "Fermer le menu" : "Ouvrir le menu"}
+              className={cn(
+                "relative flex h-11 w-11 items-center justify-center rounded-full border transition-colors xl:hidden",
+                menuOpen ? "border-papier/25 text-papier" : "border-encre/15 text-encre"
+              )}
+            >
+              <span className="sr-only">Menu</span>
+              <span
+                className={cn(
+                  "absolute h-[1.5px] w-4 bg-current transition-transform duration-500",
+                  menuOpen ? "rotate-45" : "-translate-y-[3px]"
+                )}
+              />
+              <span
+                className={cn(
+                  "absolute h-[1.5px] w-4 bg-current transition-transform duration-500",
+                  menuOpen ? "-rotate-45" : "translate-y-[3px]"
+                )}
+              />
+            </button>
+          </div>
         </div>
-
-        <button
-          type="button"
-          className={cn(
-            "flex h-10 w-10 items-center justify-center rounded-lg border transition-colors xl:hidden",
-            light
-              ? "border-line hover:bg-papier-deep"
-              : "border-white/20 text-white hover:bg-white/10"
-          )}
-          onClick={() => setMobileOpen(!mobileOpen)}
-          aria-expanded={mobileOpen}
-          aria-label={mobileOpen ? "Fermer le menu" : "Ouvrir le menu"}
-        >
-          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
-      </div>
+      </motion.header>
 
       <AnimatePresence>
-        {mobileOpen && (
+        {menuOpen && (
           <motion.div
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.25 }}
-            className="fixed inset-x-0 top-16 z-[100] max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line bg-white shadow-2xl xl:hidden"
+            id="menu-mobile"
+            data-lenis-prevent
+            className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-encre pt-24 text-papier xl:hidden"
+            initial={{ clipPath: "inset(0 0 100% 0)" }}
+            animate={{ clipPath: "inset(0 0 0% 0)" }}
+            exit={{ clipPath: "inset(0 0 100% 0)" }}
+            transition={{ duration: 0.7, ease: EASE }}
           >
-            <nav className="container-bz flex flex-col py-4">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className="border-b border-line py-4 text-lg font-semibold text-encre transition-colors hover:text-primary"
-                  onClick={() => setMobileOpen(false)}
-                >
-                  {link.label}
-                </Link>
-              ))}
-              <div className="mt-6 flex flex-col gap-3 pb-10">
-                <Button variant="accent" size="lg" asChild>
-                  <Link href="/faire-un-don">Faire un don</Link>
-                </Button>
-                <Button variant="outline" size="lg" asChild>
-                  <Link href="/devenir-benevole" onClick={() => setMobileOpen(false)}>
-                    Devenir bénévole
-                  </Link>
-                </Button>
-              </div>
+            <nav aria-label="Menu mobile" className="container-bz flex flex-1 flex-col">
+              {[{ href: "/", label: "Accueil" }, ...navLinks, { href: "/devenir-benevole", label: "Bénévolat" }].map(
+                (link, i) => (
+                  <div key={link.href} className="overflow-hidden border-b border-papier/10">
+                    <motion.div
+                      initial={{ y: "100%" }}
+                      animate={{ y: 0 }}
+                      transition={{ duration: 0.8, delay: 0.15 + i * 0.045, ease: EASE }}
+                    >
+                      <Link
+                        href={link.href}
+                        onClick={() => setMenuPath(null)}
+                        className="group flex items-baseline justify-between py-3"
+                      >
+                        <span className="display text-[clamp(2.6rem,11vw,5rem)] transition-colors group-hover:text-signal">
+                          {link.label}
+                        </span>
+                        <span className="text-xs tabular-nums text-papier/40">0{i + 1}</span>
+                      </Link>
+                    </motion.div>
+                  </div>
+                )
+              )}
             </nav>
+            <div className="container-bz flex flex-wrap items-center justify-between gap-4 py-8 text-sm text-papier/60">
+              <span>
+                {siteConfig.neighborhood} · {siteConfig.city}
+              </span>
+              <a
+                href={siteConfig.social.instagram.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-papier"
+              >
+                Instagram {siteConfig.social.instagram.handle} <ArrowUpRight className="h-4 w-4" />
+              </a>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
-    </header>
+    </>
   );
 }

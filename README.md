@@ -1,68 +1,46 @@
-# BZ Family — Association à but non lucratif
+# BZ Family — site de l'association
 
-Site web de l'association **BZ Family** : solidarité, bénévolat, événements et dons.
+> Ensemble, faisons grandir notre quartier. Bourtzwiller · Mulhouse.
 
-## Stack technique
+**Stack** : Next.js 16 (App Router) · TypeScript · Tailwind CSS v4 · Framer Motion · Lenis · Prisma + PostgreSQL (Supabase) · Auth.js · Stripe · Resend.
 
-- **Next.js 16** (App Router, RSC)
-- **TypeScript** strict
-- **Tailwind CSS v4** + Shadcn UI
-- **Prisma** + PostgreSQL (Supabase)
-- **NextAuth.js** (Auth.js)
-- **Stripe** (dons)
-- **Resend** (emails transactionnels)
-- **React Hook Form** + **Zod**
-
-## Démarrage rapide
+## Démarrage
 
 ```bash
-# 1. Installer les dépendances
 npm install
-
-# 2. Configurer l'environnement
-cp .env.example .env
-# Remplir DATABASE_URL, AUTH_SECRET, STRIPE_*, RESEND_*
-
-# 3. Pousser le schéma Prisma
-npm run db:push
-
-# 4. Seed admin (optionnel)
-npm run db:seed
-
-# 5. Lancer le dev server
+cp .env.example .env      # remplir les variables
+npm run db:push           # applique le schéma (nouveaux champs de dons inclus)
+ADMIN_EMAIL=... ADMIN_PASSWORD=... npm run db:seed
 npm run dev
 ```
 
-Ouvrir [http://localhost:3000](http://localhost:3000).
+Le site public fonctionne **même sans base de données** : chaque page retombe sur des contenus de secours (`src/lib/content/fallback.ts`).
+
+## À compléter avant la mise en ligne
+
+| Fichier | Quoi |
+|---|---|
+| `src/lib/site.ts` | E-mail, adresse exacte, n° RNA, directeur·rice de publication, `taxReceipts` (reçus fiscaux) |
+| `src/lib/content/impact.ts` | **Chiffres d'exemple** : équivalences de dons, répartition des fonds, micro-projets, paliers mécénat. Passer `IMPACT_IS_PLACEHOLDER` à `false` une fois les vrais chiffres saisis (la mention « Données d'exemple » disparaît). |
+| `public/images/…` | Photos provisoires (banque d'images) à remplacer par de vraies photos de l'asso, mêmes noms de fichiers |
+| `src/lib/content/impact.ts` → `beforeAfter` | Une vraie paire de photos avant / après |
+| `src/lib/content/fallback.ts` | Lien Tally d'inscription des capitaines (Tournoi Inter-Quartier) |
+
+## Fonctionnalités clés
+
+- Tiroir de don latéral (ponctuel / mensuel, don fléché, prénom public optionnel) → Stripe Checkout
+- Grand Livre Vivant : constellation canvas (1 point = 5 personnes touchées, 1 point orange = 1 vrai don payé) + vue Audit filtrable
+- Certificat d'impact numéroté (PNG) sur la page de remerciement
+- Compteur d'impact piloté au scroll, simulateur avec réduction d'impôt, Sankey de répartition des fonds
+- Générateur de dossier mécénat (aperçu + PDF), mur des soutiens
+- Mode Éditorial / Synthèse, curseur contextuel, boutons magnétiques, respect de `prefers-reduced-motion`
 
 ## Admin
 
-- URL : `/admin/login`
-- Compte seed : `admin@bzfamily.org` / `admin123`
+`/admin/login` — le compte est créé par `npm run db:seed` à partir de `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
+`/api/health` donne l'état de la configuration (sans jamais exposer d'identifiants).
 
-## Structure
+## Stripe
 
-```
-src/
-├── app/
-│   ├── (public)/       # Pages publiques
-│   ├── (admin)/        # Back-office
-│   └── api/            # Routes API (Stripe, inscriptions, bénévoles)
-├── components/
-│   ├── ui/             # Composants Shadcn
-│   ├── layout/         # Header, Footer
-│   ├── home/           # Sections page d'accueil
-│   └── forms/          # Formulaires validés Zod
-└── lib/                # Prisma, Stripe, Resend, Auth, Utils
-```
-
-## Charte graphique
-
-| Token | Valeur |
-|-------|--------|
-| Primary | `#1E40AF` |
-| Accent | `#F59E0B` |
-| Accent warm | `#EA580C` |
-| Background | `#FFFFFF` |
-| Surface muted | `#F9FAFB` |
-| Texte | `#111827` |
+Webhook à déclarer sur `https://www.bzfamily.fr/api/stripe/webhook` avec les événements
+`checkout.session.completed`, `checkout.session.expired`, `checkout.session.async_payment_failed`.

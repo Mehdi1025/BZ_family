@@ -1,162 +1,151 @@
 ﻿import Link from "next/link";
-import { Facebook, Instagram, Linkedin, Mail, MapPin, Phone } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Logo } from "@/components/shared/Logo";
-import { siteConfig } from "@/lib/utils";
+import { ArrowUpRight } from "lucide-react";
+import { BrandMark } from "@/components/shared/Brand";
+import { DonateButton } from "@/components/experience/DonationDrawer";
+import { Magnetic } from "@/components/motion/Magnetic";
+import { navLinks, siteConfig } from "@/lib/site";
+import { NewsletterForm } from "@/components/layout/NewsletterForm";
+import { Counter } from "@/components/motion/Counter";
 
-const footerLinks = {
-  navigation: [
-    { href: "/a-propos", label: "À propos" },
-    { href: "/nos-actions", label: "Nos actions" },
-    { href: "/evenements", label: "Événements" },
-    { href: "/actualites", label: "Actualités" },
-    { href: "/galerie", label: "Galerie" },
-  ],
-  engagement: [
-    { href: "/devenir-benevole", label: "Devenir bénévole" },
-    { href: "/faire-un-don", label: "Faire un don" },
-    { href: "/partenaires", label: "Partenaires" },
-    { href: "/contact", label: "Contact" },
-  ],
-  legal: [
-    { href: "/mentions-legales", label: "Mentions légales" },
-    { href: "/politique-confidentialite", label: "Confidentialité" },
-  ],
-};
+const engage = [
+  { href: "/devenir-benevole", label: "Devenir bénévole" },
+  { href: "/faire-un-don", label: "Faire un don" },
+  { href: "/partenaires#mecenat", label: "Dossier mécénat" },
+  { href: "/contact", label: "Nous écrire" },
+];
 
-const socials = [
-  { href: siteConfig.social.facebook, label: "Facebook", Icon: Facebook },
-  { href: siteConfig.social.instagram, label: "Instagram", Icon: Instagram },
-  { href: siteConfig.social.linkedin, label: "LinkedIn", Icon: Linkedin },
+const legal = [
+  { href: "/mentions-legales", label: "Mentions légales" },
+  { href: "/politique-confidentialite", label: "Confidentialité" },
 ];
 
 export function Footer() {
+  const { legal: l } = siteConfig;
   return (
-    <footer className="bg-encre text-white">
-      <div className="container-bz py-16 lg:py-20">
-        <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
-          <div className="lg:col-span-4">
-            <Logo href="/" variant="light" size="sm" showWordmark />
-            <p className="mt-5 max-w-xs text-pretty text-sm leading-relaxed text-white/70">
-              Association loi 1901 dédiée à la solidarité de proximité et au lien
-              social dans le quartier. Créée en 2019 par des habitants.
+    <footer className="relative overflow-hidden bg-encre text-papier">
+      <div className="container-bz pt-24 lg:pt-32">
+        {/* CTA */}
+        <div className="flex flex-col gap-10 border-b border-papier/10 pb-16 lg:flex-row lg:items-end lg:justify-between">
+          <h2 className="display max-w-4xl text-[clamp(3rem,8vw,7.5rem)]">
+            Le quartier, <span className="serif-accent text-signal">c&apos;est nous</span>.
+            <br />
+            Rejoins la family.
+          </h2>
+          <div className="flex flex-wrap gap-3">
+            <Magnetic>
+              <DonateButton className="inline-flex h-16 items-center gap-3 rounded-full bg-signal px-8 text-base font-bold text-encre transition-colors hover:bg-papier">
+                Faire un don <ArrowUpRight className="h-5 w-5" />
+              </DonateButton>
+            </Magnetic>
+            <Link
+              href="/devenir-benevole"
+              className="inline-flex h-16 items-center rounded-full border border-papier/25 px-8 text-base font-semibold transition-colors hover:bg-papier hover:text-encre"
+            >
+              Devenir bénévole
+            </Link>
+          </div>
+        </div>
+
+        {/* Communauté + lettre */}
+        <div className="grid gap-10 border-b border-papier/10 py-14 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-7">
+            <p className="display text-[clamp(4.5rem,12vw,11rem)] leading-[0.8] text-signal">
+              <Counter value={5000} suffix="+" />
             </p>
-            <div className="mt-6 flex gap-2">
-              {socials.map(({ href, label, Icon }) => (
+            <p className="mt-3 text-lg text-papier/65">personnes touchées par la family. Et ça continue.</p>
+          </div>
+          <div className="lg:col-span-5">
+            <NewsletterForm />
+          </div>
+        </div>
+
+        {/* Liens */}
+        <div className="grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <p className="max-w-sm text-pretty text-[15px] leading-relaxed text-papier/65">
+              {l.form} créée par et pour les habitants de {siteConfig.neighborhood}, à {siteConfig.city}.
+              Aide aux devoirs, jeunesse, ateliers de français, colis alimentaires et sport.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-2">
+              {Object.values(siteConfig.social).map((s) => (
                 <a
-                  key={label}
-                  href={href}
+                  key={s.url}
+                  href={s.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={label}
-                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/20 transition-colors hover:border-white hover:bg-white hover:text-encre"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-full border border-papier/20 px-4 text-sm transition-colors hover:border-papier hover:bg-papier hover:text-encre"
                 >
-                  <Icon className="h-4 w-4" />
+                  {s.url.includes("instagram") ? "Instagram" : "Snapchat"} {s.handle}
                 </a>
               ))}
             </div>
           </div>
 
-          <div className="lg:col-span-2">
-            <h3 className="mb-4 text-xs font-semibold uppercase tracking-wider text-white/50">
-              Le site
-            </h3>
-            <ul className="space-y-2.5">
-              {footerLinks.navigation.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="text-sm text-white/75 transition-colors hover:text-white"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <FooterCol title="Le site" links={navLinks} />
+          <FooterCol title="S'engager" links={engage} />
 
-          <div className="lg:col-span-2">
-            <h3 className="mb-4 text-xs font-semibold uppercase tracking-wider text-white/50">
-              S&apos;engager
-            </h3>
-            <ul className="space-y-2.5">
-              {footerLinks.engagement.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="text-sm text-white/75 transition-colors hover:text-white"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="lg:col-span-4">
-            <h3 className="mb-4 text-xs font-semibold uppercase tracking-wider text-white/50">
-              Nous trouver
-            </h3>
-            <ul className="space-y-3 text-sm text-white/75">
-              <li className="flex items-start gap-2.5">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-jaune" />
-                {siteConfig.address}
-              </li>
-              <li className="flex items-center gap-2.5">
-                <Phone className="h-4 w-4 shrink-0 text-jaune" />
-                <a
-                  href={`tel:${siteConfig.phone.replace(/\s/g, "")}`}
-                  className="hover:text-white"
-                >
-                  {siteConfig.phone}
-                </a>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <Mail className="h-4 w-4 shrink-0 text-jaune" />
-                <a href={`mailto:${siteConfig.email}`} className="hover:text-white">
+          <div className="lg:col-span-3">
+            <h3 className="mb-5 text-[11px] font-semibold uppercase tracking-[0.22em] text-papier/40">Contact</h3>
+            <ul className="space-y-3 text-[15px] text-papier/75">
+              <li>{siteConfig.address}</li>
+              <li>
+                <a href={`mailto:${siteConfig.email}`} className="link-underline hover:text-papier">
                   {siteConfig.email}
                 </a>
               </li>
+              {siteConfig.phone && (
+                <li>
+                  <a href={`tel:${siteConfig.phone.replace(/\s/g, "")}`} className="link-underline hover:text-papier">
+                    {siteConfig.phone}
+                  </a>
+                </li>
+              )}
             </ul>
-
-            <h3 className="mb-3 mt-8 text-xs font-semibold uppercase tracking-wider text-white/50">
-              La lettre du quartier
-            </h3>
-            <form className="flex gap-2">
-              <label htmlFor="footer-email" className="sr-only">
-                Email newsletter
-              </label>
-              <Input
-                id="footer-email"
-                type="email"
-                placeholder="vous@exemple.fr"
-                className="border-white/20 bg-white/5 text-white placeholder:text-white/40 focus-visible:border-white"
-              />
-              <Button variant="accent" type="submit" size="default">
-                OK
-              </Button>
-            </form>
-          </div>
-        </div>
-
-        <div className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-7 sm:flex-row sm:items-center">
-          <p className="text-xs text-white/50">
-            © {new Date().getFullYear()} BZ Family - Association loi 1901.
-          </p>
-          <div className="flex flex-wrap gap-6">
-            {footerLinks.legal.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="text-xs text-white/50 transition-colors hover:text-white"
-              >
-                {link.label}
-              </Link>
-            ))}
           </div>
         </div>
       </div>
+
+      {/* Wordmark géant */}
+      <div aria-hidden className="relative select-none">
+        <div className="container-bz flex items-end justify-between gap-6">
+          <p className="display whitespace-nowrap text-[23.5vw] leading-[0.74] text-papier lg:text-[21vw]">
+            BZ Family
+          </p>
+          <BrandMark className="mb-[2vw] hidden h-[14vw] w-auto shrink-0 text-signal lg:block" title="" />
+        </div>
+      </div>
+
+      <div className="container-bz flex flex-col gap-4 border-t border-papier/10 py-6 text-xs text-papier/45 sm:flex-row sm:items-center sm:justify-between">
+        <p>
+          © {new Date().getFullYear()} BZ Family · {l.form}
+          {l.rna ? ` · RNA ${l.rna}` : ""}
+          {l.siret ? ` · SIRET ${l.siret}` : ""}
+        </p>
+        <div className="flex gap-6">
+          {legal.map((link) => (
+            <Link key={link.href} href={link.href} className="transition-colors hover:text-papier">
+              {link.label}
+            </Link>
+          ))}
+        </div>
+      </div>
     </footer>
+  );
+}
+
+function FooterCol({ title, links }: { title: string; links: readonly { href: string; label: string }[] }) {
+  return (
+    <div className="lg:col-span-2">
+      <h3 className="mb-5 text-[11px] font-semibold uppercase tracking-[0.22em] text-papier/40">{title}</h3>
+      <ul className="space-y-2.5">
+        {links.map((link) => (
+          <li key={link.href}>
+            <Link href={link.href} className="link-underline text-[15px] text-papier/75 transition-colors hover:text-papier">
+              {link.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

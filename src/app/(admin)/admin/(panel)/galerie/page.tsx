@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import prisma from "@/lib/prisma";
 import { requireAdminSession } from "@/lib/admin";
 import { formatDate } from "@/lib/utils";
-import { galleryItems as fallbackGalleryItems } from "@/lib/data/ramzi-pages";
+import { fallbackGallery as fallbackGalleryItems } from "@/lib/content/fallback";
 
 export default async function AdminGalleryPage() {
   await requireAdminSession();

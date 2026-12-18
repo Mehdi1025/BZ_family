@@ -10,7 +10,7 @@ import { ImageUploadField } from "@/components/admin/ImageUploadField";
 import prisma from "@/lib/prisma";
 import { requireAdminSession } from "@/lib/admin";
 import { formatDate, slugify } from "@/lib/utils";
-import { getEventImage } from "@/lib/data/images";
+import { IMG } from "@/lib/content/fallback";
 
 type EventWithRegistrations = Event & {
   registrations: Registration[];
@@ -294,7 +294,7 @@ export default async function AdminEventsPage() {
       ) : (
         <div className="space-y-4">
           {events.map((event) => {
-            const imageUrl = event.imageUrl ?? getEventImage(event.slug);
+            const imageUrl = event.imageUrl ?? IMG.fete;
 
             return (
               <Card key={event.id}>
