@@ -1,0 +1,749 @@
+% !TEX program = pdflatex
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{listings}
+\usepackage{multicol}
+
+\definecolor{bzblue}{HTML}{1E40AF}
+\definecolor{bzaccent}{HTML}{F59E0B}
+\definecolor{bzgray}{HTML}{6B7280}
+\definecolor{codebg}{HTML}{F3F4F6}
+
+\tcbset{
+  colback=codebg,
+  colframe=bzblue!40,
+  boxrule=0.6pt,
+  arc=3pt,
+  left=8pt, right=8pt, top=6pt, bottom=6pt,
+  fonttitle=\bfseries,
+}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{bzblue!30},
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=bzblue,
+  urlcolor=bzblue,
+  pdftitle={Livret stagiaires BZ Family},
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{bzgray}{BZ Family — Livret stagiaires}}
+\fancyhead[R]{\small\textcolor{bzgray}{\thepage}}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\titleformat{\section}{\Large\bfseries\color{bzblue}}{}{0em}{}[\titlerule]
+\titleformat{\subsection}{\large\bfseries\color{bzblue!80}}{}{0em}{}
+
+\setlist[itemize]{leftmargin=*, itemsep=3pt, topsep=4pt}
+\setlist[enumerate]{leftmargin=*, itemsep=4pt, topsep=4pt}
+
+\newcommand{\filepath}[1]{\texttt{#1}}
+\newcommand{\checkitem}[1]{\item[$\square$] #1}
+
+\begin{document}
+
+% ── Page de garde ─────────────────────────────────────────────
+\begin{titlepage}
+  \centering
+  \vspace*{2cm}
+  {\Huge\bfseries\color{bzblue} BZ Family}\\[0.6cm]
+  {\LARGE Livret de mission — Stagiaires}\\[1.2cm]
+  {\large Refonte des pages internes du site web}\\[2cm]
+
+  \begin{tcolorbox}[colback=white, colframe=bzblue, width=0.85\textwidth, halign=center]
+    \textbf{Répartition des tâches}\\[6pt]
+    \begin{tabular}{@{}p{0.42\textwidth}p{0.42\textwidth}@{}}
+      \textbf{Ramzi} — 5 pages & \textbf{Salah} — 6 pages \\
+      À propos & Événements (+ détails) \\
+      Nos actions (+ détails) & Actualités (+ détails) \\
+      Galerie & Partenaires \\
+      Faire un don & Contact \\
+      Politique de confidentialité & Devenir bénévole \\
+       & Mentions légales \\
+    \end{tabular}
+  \end{tcolorbox}
+
+  \vfill
+  {\large Association BZ Family}\\[0.3cm]
+  {\small Site prod : \url{https://bz-family-ten.vercel.app}}\\
+  {\small Repo : \url{https://github.com/Mehdi1025/BZ_family}}\\
+  {\small Date : août 2026}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ── 1. Contexte ─────────────────────────────────────────────
+\section{Contexte du projet}
+
+Le site \textbf{BZ Family} est une application \textbf{Next.js~16} (TypeScript, Tailwind CSS v4, Shadcn UI) hébergée sur \textbf{Vercel}. La \textbf{page d'accueil} a déjà été refaite dans un style éditorial premium (animations Framer Motion, typographie Syne + Plus Jakarta Sans, fond sombre sur le hero).
+
+\textbf{Votre mission} : harmoniser \textbf{toutes les pages internes} avec ce niveau de qualité visuelle, remplacer le contenu fictif par du contenu réel (fourni par l'association), et garantir une expérience cohérente sur mobile et desktop.
+
+\subsection{État actuel des pages}
+
+\begin{tabularx}{\textwidth}{@{}lXl@{}}
+\toprule
+\textbf{Route} & \textbf{État} & \textbf{Assigné à} \\
+\midrule
+\texttt{/} (accueil) & Terminée — ne pas modifier sans accord & — \\
+\texttt{/a-propos} & Basique, ancien design & Ramzi \\
+\texttt{/nos-actions} + \texttt{[slug]} & Basique, contenu mock & Ramzi \\
+\texttt{/galerie} & Basique, grille simple & Ramzi \\
+\texttt{/faire-un-don} & Fonctionnelle, design à harmoniser & Ramzi \\
+\texttt{/politique-confidentialite} & \textbf{Page absente} (404) & Ramzi \\
+\texttt{/evenements} + \texttt{[slug]} & Basique, données mock & Salah \\
+\texttt{/actualites} + \texttt{[slug]} & Basique, Lorem ipsum en détail & Salah \\
+\texttt{/partenaires} & Basique, logos manquants & Salah \\
+\texttt{/contact} & Formulaire OK, design à harmoniser & Salah \\
+\texttt{/devenir-benevole} & Fonctionnelle, design à harmoniser & Salah \\
+\texttt{/mentions-legales} & \textbf{Page absente} (404) & Salah \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Objectif visuel à atteindre}
+
+Chaque page interne doit reprendre les composants et conventions de la landing :
+
+\begin{itemize}
+  \item Hero de page avec \textbf{fond sombre} (\texttt{bg-encre}) ou clair selon la section, titre animé via \texttt{SectionIntro} ou \texttt{EditorialHeading}.
+  \item Animations d'apparition : \texttt{FadeUp}, \texttt{TextReveal} (déjà dans \filepath{src/components/shared/}).
+  \item Classes utilitaires : \texttt{container-bz}, \texttt{section-padding}, \texttt{kicker}, \texttt{text-gradient-dark}.
+  \item Typographie display : \texttt{font-display} pour les titres.
+  \item Espacements généreux, grilles responsives, hover states soignés.
+  \item \textbf{Ne pas} réintroduire l'ancien style \texttt{SectionHeading} avec bandeau bleu \texttt{bg-primary} pleine largeur — c'est l'ancien design.
+\end{itemize}
+
+% ── 2. Setup ──────────────────────────────────────────────────
+\section{Installation et workflow Git}
+
+\subsection{Prérequis}
+
+\begin{enumerate}
+  \item Node.js 20+ et npm installés.
+  \item Compte GitHub avec accès au repo \texttt{Mehdi1025/BZ\_family}.
+  \item Fichier \filepath{.env} fourni par le tuteur (ne jamais le committer).
+\end{enumerate}
+
+\subsection{Commandes essentielles}
+
+\begin{lstlisting}
+git clone https://github.com/Mehdi1025/BZ_family.git
+cd BZ_family
+npm install
+cp .env.example .env        # puis remplir avec le tuteur
+npm run dev                   # http://localhost:3000
+npm run build                 # verifier avant chaque PR
+npm run lint                  # corriger les warnings
+\end{lstlisting}
+
+\subsection{Règles de travail en équipe}
+
+\begin{tcolorbox}[title=Règles obligatoires]
+\begin{enumerate}
+  \item \textbf{Une branche par stagiaire} : \texttt{feature/ramzi-pages} et \texttt{feature/salah-pages}.
+  \item \textbf{Un dossier = un stagiaire} : ne modifiez que vos fichiers assignés (voir tableaux ci-dessous).
+  \item \textbf{Pull request} obligatoire — pas de push direct sur \texttt{main}.
+  \item \textbf{Screenshots} desktop + mobile dans chaque PR.
+  \item \textbf{Pas de secrets} dans le code (clés API, mots de passe).
+  \item \textbf{Images} : placer dans \filepath{public/images/}, format WebP ou PNG optimisé ($<$ 300 Ko).
+  \item Tester \texttt{npm run build} avant de soumettre — le build ne doit pas échouer.
+\end{enumerate}
+\end{tcolorbox}
+
+\subsection{Fichiers partagés — attention}
+
+Ces fichiers sont \textbf{communs} : toute modification nécessite accord du tuteur ou une PR séparée :
+
+\begin{itemize}
+  \item \filepath{src/lib/data/mock.ts} — données mock (actualités, événements, partenaires)
+  \item \filepath{src/lib/data/images.ts} — chemins des images
+  \item \filepath{src/lib/utils.ts} — \texttt{siteConfig} (adresse, téléphone, email)
+  \item \filepath{src/components/shared/*} — composants réutilisables
+  \item \filepath{src/app/globals.css} — styles globaux
+\end{itemize}
+
+\newpage
+
+% ── 3. Charte technique ─────────────────────────────────────
+\section{Guide technique commun}
+
+\subsection{Structure d'une page type}
+
+Chaque page se trouve dans \filepath{src/app/(public)/<nom>/page.tsx}. Modèle recommandé :
+
+\begin{lstlisting}
+import type { Metadata } from "next";
+import { SectionIntro } from "@/components/shared/FadeUp";
+import { FadeUp } from "@/components/shared/FadeUp";
+
+export const metadata: Metadata = {
+  title: "Titre page",
+  description: "Description SEO (150-160 caracteres)",
+};
+
+export default function MaPage() {
+  return (
+    <>
+      {/* Hero sombre */}
+      <section className="bg-encre section-padding text-white">
+        <div className="container-bz">
+          <SectionIntro
+            label="Kicker"
+            title="Titre principal"
+            description="Sous-titre descriptif."
+            theme="dark"
+          />
+        </div>
+      </section>
+
+      {/* Contenu */}
+      <section className="section-padding">
+        <div className="container-bz">
+          <FadeUp>{/* contenu ici */}</FadeUp>
+        </div>
+      </section>
+    </>
+  );
+}
+\end{lstlisting}
+
+\subsection{Composants à réutiliser}
+
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Composant} & \textbf{Usage} \\
+\midrule
+\texttt{SectionIntro} & En-tête de section (label + titre animé + description) \\
+\texttt{EditorialHeading} & Variante avec index numéroté et lien optionnel \\
+\texttt{FadeUp} & Animation d'apparition au scroll \\
+\texttt{TextReveal} & Révélation mot par mot (titres) \\
+\texttt{MediaImage} & Images responsives avec fallback \\
+\texttt{ScrollProgress} & Barre de progression (optionnel sur pages longues) \\
+\texttt{Logo} & Logo association (ne pas recréer) \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Couleurs et tokens Tailwind}
+
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Token} & \textbf{Usage} \\
+\midrule
+\texttt{primary} (\#1E40AF) & Liens, accents, icônes \\
+\texttt{accent} / \texttt{jaune} (\#F59E0B) & CTA, badges importants \\
+\texttt{encre} & Fond sombre hero \\
+\texttt{papier-deep} & Fond clair alterné \\
+\texttt{muted-foreground} & Texte secondaire \\
+\bottomrule
+\end{tabular}
+
+\subsection{Critères d'acceptation (communs aux deux stagiaires)}
+
+\begin{itemize}
+  \item Design cohérent avec la page d'accueil (\texttt{/}).
+  \item Responsive : mobile (375px), tablette (768px), desktop (1280px+).
+  \item Accessibilité : contrastes suffisants, \texttt{alt} sur images, labels sur formulaires.
+  \item SEO : \texttt{metadata} title + description sur chaque page.
+  \item Pas de texte Lorem ipsum en production.
+  \item \texttt{npm run build} et \texttt{npm run lint} sans erreur.
+\end{itemize}
+
+\newpage
+
+% ── 4. RAMZI ──────────────────────────────────────────────────
+\section{Mission Ramzi — 5 pages}
+
+\begin{tcolorbox}[colframe=bzaccent, title=Résumé Ramzi]
+\textbf{Pages} : À propos · Nos actions (+ 3 détails) · Galerie · Faire un don · Politique de confidentialité\\
+\textbf{Branche Git} : \texttt{feature/ramzi-pages}\\
+\textbf{Dossiers principaux} :
+\filepath{src/app/(public)/a-propos/},
+\filepath{nos-actions/},
+\filepath{galerie/},
+\filepath{faire-un-don/},
+\filepath{politique-confidentialite/}
+\end{tcolorbox}
+
+\subsection{Page 1 — À propos (\filepath{/a-propos})}
+
+\textbf{Fichier} : \filepath{src/app/(public)/a-propos/page.tsx}
+
+\textbf{Objectif} : Présenter l'histoire, la mission, l'équipe et les valeurs de BZ Family dans un format éditorial engageant.
+
+\textbf{Sections à implémenter}
+
+\begin{enumerate}
+  \item \textbf{Hero sombre} avec \texttt{SectionIntro} :
+    \begin{itemize}
+      \item Label : « Notre histoire »
+      \item Titre : « Qui sommes-nous ? »
+      \item Description : texte fourni par l'association (remplacer le mock).
+    \end{itemize}
+
+  \item \textbf{Timeline / Chronologie} (nouvelle section) :
+    \begin{itemize}
+      \item Frise verticale : fondation (2018/2019), premières actions, milestones clés.
+      \item Minimum 4 dates avec titre + paragraphe court.
+      \item Animation \texttt{FadeUp} décalée par item (\texttt{delay} progressif).
+    \end{itemize}
+
+  \item \textbf{Mission \& vision} :
+    \begin{itemize}
+      \item Deux colonnes : texte à gauche, photo du quartier / équipe à droite (\texttt{MediaImage}).
+      \item Utiliser une image dans \filepath{public/images/}.
+    \end{itemize}
+
+  \item \textbf{Valeurs} (4 cartes) :
+    \begin{itemize}
+      \item Solidarité, Inclusion, Impact local, Transparence.
+      \item Design : cartes sur fond \texttt{papier-deep}, icônes Lucide, hover subtil.
+      \item Reprendre le contenu existant mais avec le nouveau style (pas \texttt{shadow-soft} basique).
+    \end{itemize}
+
+  \item \textbf{Équipe / Bureau} (nouvelle section) :
+    \begin{itemize}
+      \item Grille 2×2 ou 3 colonnes : photo, nom, rôle.
+      \item Placeholder acceptable si photos non disponibles (initiales dans cercle coloré).
+    \end{itemize}
+
+  \item \textbf{Chiffres clés} (optionnel) :
+    \begin{itemize}
+      \item Reprendre les stats de \filepath{src/lib/data/mock.ts} (\texttt{stats}).
+      \item Compteurs animés ou affichage statique élégant.
+    \end{itemize}
+
+  \item \textbf{CTA final} :
+    \begin{itemize}
+      \item Lien vers \texttt{/devenir-benevole} et \texttt{/contact}.
+    \end{itemize}
+\end{enumerate}
+
+\textbf{Contenu à demander au tuteur} : dates exactes de fondation, noms du bureau, photos, textes validés.
+
+\textbf{Checklist Ramzi — À propos}
+\begin{itemize}
+  \checkitem Hero \texttt{SectionIntro} theme dark
+  \checkitem Timeline 4+ étapes animées
+  \checkitem Section mission avec image
+  \checkitem 4 cartes valeurs redesignées
+  \checkitem Section équipe
+  \checkitem Metadata SEO complète
+  \checkitem Test mobile OK
+\end{itemize}
+
+\subsection{Page 2 — Nos actions (\filepath{/nos-actions} + détails)}
+
+\textbf{Fichiers} :
+\begin{itemize}
+  \item \filepath{src/app/(public)/nos-actions/page.tsx} — liste
+  \item \filepath{src/app/(public)/nos-actions/[slug]/page.tsx} — détail
+\end{itemize}
+
+\textbf{Objectif} : Mettre en valeur les 3 piliers d'action avec un design premium et des pages détail riches.
+
+\textbf{Page liste — sections}
+
+\begin{enumerate}
+  \item Hero sombre : « Nos missions » / « Nos actions sur le terrain ».
+  \item \textbf{Grille des 3 actions} — s'inspirer de \filepath{src/components/home/ActionsSection.tsx} (scroll horizontal ou grille éditoriale, pas simple Card Shadcn).
+  \item Chaque carte : image, badge catégorie, titre, résumé, métrique (\texttt{actionPillars} dans mock.ts), lien vers détail.
+  \item Bandeau chiffres : reprendre les métriques des piliers.
+  \item CTA : « Devenir bénévole » → \texttt{/devenir-benevole}.
+\end{enumerate}
+
+\textbf{Pages détail — pour chaque slug}
+
+Slugs existants : \texttt{aide-alimentaire}, \texttt{accompagnement-scolaire}, \texttt{lien-social}.
+
+Contenu minimum par page détail :
+\begin{itemize}
+  \item Hero image pleine largeur (aspect 16/9).
+  \item Fil d'Ariane / bouton retour (existant — améliorer le style).
+  \item Titre + badge catégorie.
+  \item Corps : \textbf{3 à 5 paragraphes} de contenu réel (pas un seul paragraphe).
+  \item Encart « Chiffre clé » ou citation témoin.
+  \item Galerie 2–3 photos liées à l'action.
+  \item CTA : s'inscrire comme bénévole ou faire un don.
+\end{itemize}
+
+\textbf{Données} : enrichir \texttt{actionsData} dans \filepath{[slug]/page.tsx} ou extraire vers \filepath{src/lib/data/actions.ts} (recommandé).
+
+\textbf{Checklist Ramzi — Actions}
+\begin{itemize}
+  \checkitem Liste redesignée (style landing)
+  \checkitem 3 pages détail avec contenu complet
+  \checkitem Images optimisées
+  \checkitem Liens internes fonctionnels
+  \checkitem \texttt{generateMetadata} sur chaque slug
+\end{itemize}
+
+\subsection{Page 3 — Galerie (\filepath{/galerie})}
+
+\textbf{Fichier} : \filepath{src/app/(public)/galerie/page.tsx}
+
+\textbf{Objectif} : Galerie photo immersive avec filtres et lightbox.
+
+\textbf{Sections à implémenter}
+
+\begin{enumerate}
+  \item Hero : « Médias » / « Galerie » / « Revivez nos moments forts ».
+  \item \textbf{Filtres par catégorie} (client component) :
+    \begin{itemize}
+      \item Boutons : Tout · Événements · Actions · Bénévoles · Quartier
+      \item Filtrage côté client sur les données de \filepath{siteImages.gallery} (\filepath{src/lib/data/images.ts}).
+    \end{itemize}
+  \item \textbf{Grille masonry ou grille uniforme} :
+    \begin{itemize}
+      \item Minimum 12 images (ajouter dans \filepath{images.ts} + \filepath{public/images/gallery/}).
+      \item Overlay au hover : titre + catégorie (existant — améliorer).
+    \end{itemize}
+  \item \textbf{Lightbox} (recommandé) :
+    \begin{itemize}
+      \item Au clic : image agrandie, navigation prev/next, fermeture Escape.
+      \item Peut utiliser un composant léger ou Dialog Shadcn (\filepath{src/components/ui/dialog.tsx}).
+    \end{itemize}
+  \item Section vidéo (optionnel) : embed YouTube si l'association fournit une URL.
+\end{enumerate}
+
+\textbf{Checklist Ramzi — Galerie}
+\begin{itemize}
+  \checkitem Filtres fonctionnels
+  \checkitem 12+ images
+  \checkitem Lightbox ou modal
+  \checkitem Lazy loading images
+  \checkitem Hero harmonisé
+\end{itemize}
+
+\subsection{Page 4 — Faire un don (\filepath{/faire-un-don}) — harmonisation}
+
+\textbf{Fichier} : \filepath{src/app/(public)/faire-un-don/page.tsx}
+
+\textbf{Objectif} : Harmoniser le design sans casser le formulaire Stripe existant (\texttt{DonationForm}).
+
+\textbf{Travail à faire}
+
+\begin{enumerate}
+  \item Remplacer \texttt{SectionHeading} par \texttt{SectionIntro} (hero sombre ou accent subtil).
+  \item Section « Où vont vos dons ? » : design plus éditorial (barres de progression visuelles 40/35/25 \%).
+  \item Encart réduction fiscale 66 \% — mise en forme soignée.
+  \item \textbf{Ne pas modifier} la logique de \texttt{DonationForm} ni les routes API Stripe.
+  \item Page succès \filepath{/faire-un-don/succes} : harmoniser le message de remerciement.
+\end{enumerate}
+
+\textbf{Checklist Ramzi — Don}
+\begin{itemize}
+  \checkitem Hero redesigné
+  \checkitem Formulaire intact et fonctionnel
+  \checkitem Page succès harmonisée
+  \checkitem Test visuel desktop + mobile
+\end{itemize}
+
+\subsection{Page 5 — Politique de confidentialité (\filepath{/politique-confidentialite}) — À CRÉER}
+
+\textbf{Fichier à créer} : \filepath{src/app/(public)/politique-confidentialite/page.tsx}
+
+\textbf{Objectif} : Page légale RGPD (lien déjà présent dans le Footer — actuellement 404).
+
+\textbf{Contenu minimum}
+
+\begin{itemize}
+  \item Responsable du traitement (BZ Family, adresse, email).
+  \item Données collectées : formulaires contact, bénévole, inscription événement, dons.
+  \item Finalités et base légale.
+  \item Durée de conservation.
+  \item Droits des personnes (accès, rectification, suppression) + contact DPO ou email association.
+  \item Cookies (si applicable).
+  \item Date de dernière mise à jour.
+\end{itemize}
+
+\textbf{Design} : page sobre, hero minimal, contenu en \texttt{prose prose-lg}, pas d'animations lourdes.
+
+\textbf{Checklist Ramzi — Confidentialité}
+\begin{itemize}
+  \checkitem Page créée et accessible depuis le Footer
+  \checkitem Contenu RGPD validé par le tuteur
+  \checkitem Metadata SEO
+\end{itemize}
+
+\newpage
+
+% ── 5. SALAH ──────────────────────────────────────────────────
+\section{Mission Salah — 6 pages}
+
+\begin{tcolorbox}[colframe=bzaccent, title=Résumé Salah]
+\textbf{Pages} : Événements (+ 3 détails) · Actualités (+ 3 détails) · Partenaires · Contact · Devenir bénévole · Mentions légales\\
+\textbf{Branche Git} : \texttt{feature/salah-pages}\\
+\textbf{Dossiers principaux} :
+\filepath{src/app/(public)/evenements/},
+\filepath{actualites/},
+\filepath{partenaires/},
+\filepath{contact/},
+\filepath{devenir-benevole/},
+\filepath{mentions-legales/}
+\end{tcolorbox}
+
+\subsection{Page 1 — Événements (\filepath{/evenements} + détails)}
+
+\textbf{Fichiers} :
+\begin{itemize}
+  \item \filepath{src/app/(public)/evenements/page.tsx}
+  \item \filepath{src/app/(public)/evenements/[slug]/page.tsx}
+\end{itemize}
+
+\textbf{Objectif} : Agenda attractif avec distinction événements à venir / passés, pages détail complètes.
+
+\textbf{Page liste}
+
+\begin{enumerate}
+  \item Hero sombre : « Agenda » / « Nos événements ».
+  \item \textbf{Filtre temporel} : À venir | Passés (tabs ou boutons).
+  \item Cartes événement redesignées :
+    \begin{itemize}
+      \item Image, date en badge, titre, lieu, places restantes.
+      \item Style cohérent avec \filepath{src/components/home/UpcomingEvents.tsx}.
+    \end{itemize}
+  \item État vide : message si aucun événement à venir + lien contact.
+\end{enumerate}
+
+\textbf{Pages détail} (3 slugs mock : \texttt{atelier-cuisine-solidaire}, \texttt{marche-solidaire}, \texttt{forum-benevoles})
+
+\begin{itemize}
+  \item Conserver \texttt{EventRegisterForm} — ne pas casser l'API d'inscription.
+  \item Ajouter : description longue (3+ paragraphes), programme horaire, infos pratiques (accessibilité, transport).
+  \item Carte Google Maps embed (iframe) avec l'adresse de \texttt{siteConfig.address}.
+  \item Sidebar inscription : design premium (card avec ombre, badge places).
+\end{itemize}
+
+\textbf{Données} : enrichir \texttt{upcomingEvents} dans \filepath{mock.ts} ou connecter à Prisma si le tuteur l'autorise.
+
+\textbf{Checklist Salah — Événements}
+\begin{itemize}
+  \checkitem Liste redesignée + filtre à venir/passés
+  \checkitem 3 pages détail enrichies
+  \checkitem Formulaire inscription fonctionnel
+  \checkitem Carte Maps sur détail
+  \checkitem Metadata + OpenGraph
+\end{itemize}
+
+\subsection{Page 2 — Actualités (\filepath{/actualites} + détails)}
+
+\textbf{Fichiers} :
+\begin{itemize}
+  \item \filepath{src/app/(public)/actualites/page.tsx}
+  \item \filepath{src/app/(public)/actualites/[slug]/page.tsx}
+\end{itemize}
+
+\textbf{Objectif} : Blog éditorial, supprimer tout Lorem ipsum, expérience de lecture agréable.
+
+\textbf{Page liste}
+
+\begin{enumerate}
+  \item Hero : « Actualités » / « Nos nouvelles du terrain ».
+  \item \textbf{Article à la une} : premier article en grand format (2 colonnes).
+  \item Grille des autres articles (style \filepath{src/components/home/LatestNews.tsx}).
+  \item Filtre par catégorie : Solidarité · Éducation · Événement.
+\end{enumerate}
+
+\textbf{Pages détail} (3 slugs mock)
+
+\begin{itemize}
+  \item \textbf{Supprimer le Lorem ipsum} — rédiger 4–6 paragraphes par article.
+  \item Image hero, date, catégorie, auteur (optionnel).
+  \item Typographie \texttt{prose prose-lg} pour le corps.
+  \item Bloc « Articles similaires » en bas (2–3 cartes).
+  \item Partage social (optionnel) : liens Facebook / LinkedIn.
+\end{itemize}
+
+\textbf{Checklist Salah — Actualités}
+\begin{itemize}
+  \checkitem Article à la une sur la liste
+  \checkitem Zéro Lorem ipsum
+  \checkitem 3 articles détail complets
+  \checkitem Articles similaires
+  \checkitem OpenGraph metadata
+\end{itemize}
+
+\subsection{Page 3 — Partenaires (\filepath{/partenaires})}
+
+\textbf{Fichier} : \filepath{src/app/(public)/partenaires/page.tsx}
+
+\textbf{Objectif} : Valoriser les partenaires avec logos réels et niveaux de partenariat.
+
+\textbf{Sections}
+
+\begin{enumerate}
+  \item Hero : « Réseau » / « Nos partenaires ».
+  \item \textbf{Logos partenaires} :
+    \begin{itemize}
+      \item Placer les SVG/PNG dans \filepath{public/images/partners/}.
+      \item Afficher avec \texttt{MediaImage} ou \texttt{next/image}, pas juste le nom en texte.
+      \item Données dans \texttt{partners} (\filepath{mock.ts}) — ajouter champs \texttt{website}, \texttt{tier}.
+    \end{itemize}
+  \item \textbf{Niveaux} (optionnel) : Partenaires institutionnels · Entreprises · Mécènes.
+  \item Témoignage partenaire (citation de \texttt{testimonials} ou nouveau).
+  \item CTA : « Devenir partenaire » → \texttt{/contact?subject=partenariat} ou ancre formulaire.
+\end{enumerate}
+
+\textbf{Checklist Salah — Partenaires}
+\begin{itemize}
+  \checkitem Logos visibles (6 partenaires mock minimum)
+  \checkitem Liens externes vers sites partenaires
+  \checkitem CTA devenir partenaire
+  \checkitem Design cohérent landing
+\end{itemize}
+
+\subsection{Page 4 — Contact (\filepath{/contact})}
+
+\textbf{Fichier} : \filepath{src/app/(public)/contact/page.tsx}
+
+\textbf{Objectif} : Page contact premium, formulaire fonctionnel, infos pratiques complètes.
+
+\textbf{Sections}
+
+\begin{enumerate}
+  \item Hero : « Restons en contact ».
+  \item \textbf{Colonne infos} (gauche) :
+    \begin{itemize}
+      \item Adresse, téléphone, email (depuis \texttt{siteConfig}).
+      \item Horaires d'ouverture (à définir — ex. Lun–Ven 10h–18h).
+      \item Liens réseaux sociaux.
+    \end{itemize}
+  \item \textbf{Formulaire} (droite) :
+    \begin{itemize}
+      \item Conserver \texttt{ContactForm} — ne pas casser l'API.
+      \item Améliorer le conteneur visuel (card premium).
+    \end{itemize}
+  \item \textbf{Carte Google Maps} embed sous le formulaire (pleine largeur).
+  \item FAQ rapide (3 questions) : délais de réponse, devenir bénévole, faire un don.
+\end{enumerate}
+
+\textbf{Checklist Salah — Contact}
+\begin{itemize}
+  \checkitem Hero redesigné
+  \checkitem Horaires + réseaux sociaux
+  \checkitem Carte Maps
+  \checkitem Formulaire testé (envoi OK en local)
+  \checkitem FAQ 3 questions
+\end{itemize}
+
+\subsection{Page 5 — Devenir bénévole (\filepath{/devenir-benevole}) — harmonisation}
+
+\textbf{Fichier} : \filepath{src/app/(public)/devenir-benevole/page.tsx}
+
+\textbf{Objectif} : Harmoniser sans modifier \texttt{VolunteerForm}.
+
+\textbf{Travail}
+
+\begin{enumerate}
+  \item Hero \texttt{SectionIntro} theme dark.
+  \item Section « Pourquoi devenir bénévole ? » : 3 arguments avec icônes.
+  \item Liste des opportunités : design amélioré (pas simple Badge dans Card).
+  \item Témoignage bénévole (depuis \texttt{testimonials} — Karim B.).
+  \item Formulaire : conteneur visuel premium, conserver la logique existante.
+  \item FAQ bénévolat : 4 questions (engagement minimum, formation, etc.).
+\end{enumerate}
+
+\textbf{Checklist Salah — Bénévole}
+\begin{itemize}
+  \checkitem Hero + sections redesignées
+  \checkitem VolunteerForm fonctionnel
+  \checkitem Témoignage + FAQ
+\end{itemize}
+
+\subsection{Page 6 — Mentions légales (\filepath{/mentions-legales}) — À CRÉER}
+
+\textbf{Fichier à créer} : \filepath{src/app/(public)/mentions-legales/page.tsx}
+
+\textbf{Objectif} : Page légale obligatoire (lien Footer — actuellement 404).
+
+\textbf{Contenu minimum}
+
+\begin{itemize}
+  \item Éditeur du site : BZ Family, forme juridique (association loi 1901).
+  \item Siège social : adresse complète.
+  \item RNA / SIREN / SIRET (demander au tuteur).
+  \item Directeur de publication.
+  \item Hébergeur : Vercel Inc., adresse USA.
+  \item Contact : email + téléphone.
+  \item Propriété intellectuelle.
+  \item Limitation de responsabilité.
+\end{itemize}
+
+\textbf{Design} : identique à la politique de confidentialité (sobre, prose).
+
+\textbf{Checklist Salah — Mentions légales}
+\begin{itemize}
+  \checkitem Page créée, lien Footer OK
+  \checkitem Infos légales validées par le tuteur
+  \checkitem Metadata SEO
+\end{itemize}
+
+\newpage
+
+% ── 6. Planning ───────────────────────────────────────────────
+\section{Planning suggéré (4 semaines)}
+
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+\textbf{Semaine} & \textbf{Ramzi} & \textbf{Salah} \\
+\midrule
+S1 & Setup + À propos (hero, timeline, valeurs) & Setup + Événements (liste + 1 détail) \\
+S2 & Actions liste + 2 détails & Événements 2 détails + Actualités liste \\
+S3 & Action détail + Galerie (filtres, lightbox) & Actualités détails + Partenaires \\
+S4 & Faire un don + Politique confidentialité + PR & Contact + Bénévole + Mentions légales + PR \\
+\bottomrule
+\end{tabularx}
+
+\section{Livraison finale}
+
+Chaque stagiaire remet :
+
+\begin{enumerate}
+  \item \textbf{Pull Request} GitHub avec description détaillée et screenshots.
+  \item \textbf{Liste des contenus manquants} encore en placeholder.
+  \item \textbf{Capture vidéo} courte (30 s) du parcours mobile de ses pages.
+  \item \textbf{Checklist cochée} (sections ci-dessus).
+\end{enumerate}
+
+\section{Contacts et ressources}
+
+\begin{itemize}
+  \item \textbf{Repo} : \url{https://github.com/Mehdi1025/BZ_family}
+  \item \textbf{Site prod} : \url{https://bz-family-ten.vercel.app}
+  \item \textbf{Admin} : \url{https://bz-family-ten.vercel.app/admin/login}
+  \item \textbf{Health check} : \url{https://bz-family-ten.vercel.app/api/health}
+  \item \textbf{Référence design} : page d'accueil \texttt{/} et composants \filepath{src/components/home/}
+  \item \textbf{Questions contenu / légal} : contacter le tuteur (Mehdi) — ne pas inventer de données juridiques.
+\end{itemize}
+
+\vfill
+\begin{center}
+\small\textcolor{bzgray}{Document généré pour BZ Family — Usage interne stagiaires Ramzi \& Salah}
+\end{center}
+
+\end{document}

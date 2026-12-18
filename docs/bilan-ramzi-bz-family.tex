@@ -1,0 +1,669 @@
+% !TEX program = pdflatex
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage[margin=2cm]{geometry}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{listings}
+\usepackage{array}
+
+\definecolor{bzblue}{HTML}{1E40AF}
+\definecolor{bzaccent}{HTML}{F59E0B}
+\definecolor{bzgreen}{HTML}{059669}
+\definecolor{bzred}{HTML}{DC2626}
+\definecolor{bzgray}{HTML}{6B7280}
+\definecolor{bzorange}{HTML}{D97706}
+\definecolor{codebg}{HTML}{F3F4F6}
+
+\tcbset{
+  colback=codebg,
+  colframe=bzblue!40,
+  boxrule=0.6pt,
+  arc=3pt,
+  left=8pt, right=8pt, top=6pt, bottom=6pt,
+}
+
+\newtcolorbox{okbox}[1][]{
+  colback=bzgreen!8,
+  colframe=bzgreen!60,
+  fonttitle=\bfseries,
+  title=#1,
+}
+
+\newtcolorbox{warnbox}[1][]{
+  colback=bzorange!8,
+  colframe=bzorange!70,
+  fonttitle=\bfseries,
+  title=#1,
+}
+
+\newtcolorbox{errbox}[1][]{
+  colback=bzred!6,
+  colframe=bzred!60,
+  fonttitle=\bfseries,
+  title=#1,
+}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=bzblue,
+  urlcolor=bzblue,
+  pdftitle={Bilan Ramzi - BZ Family},
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{bzgray}{BZ Family — Bilan stagiaire Ramzi}}
+\fancyhead[R]{\small\textcolor{bzgray}{\thepage}}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\titleformat{\section}{\Large\bfseries\color{bzblue}}{}{0em}{}[\titlerule]
+\titleformat{\subsection}{\large\bfseries\color{bzblue!85}}{}{0em}{}
+
+\newcommand{\filepath}[1]{\texttt{#1}}
+\newcommand{\done}{\textcolor{bzgreen}{\textbf{Fait}}}
+\newcommand{\partial}{\textcolor{bzorange}{\textbf{Partiel}}}
+\newcommand{\todo}{\textcolor{bzred}{\textbf{À faire}}}
+\newcommand{\na}{\textcolor{bzgray}{\textbf{N/A}}}
+\newcommand{\checkitem}[1]{\item[$\square$] #1}
+
+\begin{document}
+
+% ── Page de garde ─────────────────────────────────────────────
+\begin{titlepage}
+  \centering
+  \vspace*{1.5cm}
+  {\Huge\bfseries\color{bzblue} BZ Family}\\[0.5cm]
+  {\LARGE Bilan de travail — Stagiaire Ramzi}\\[0.4cm]
+  {\large KHELIL Mohamed — \texttt{ramzikheli@gmail.com}}\\[1.5cm]
+
+  \begin{tcolorbox}[colback=white, colframe=bzblue, width=0.9\textwidth]
+    \textbf{Objet} : Analyse du travail réalisé sur les pages publiques assignées, liste des fautes et plan de tâches restantes.\\[8pt]
+    \textbf{Périmètre analysé} : Pages publiques Ramzi uniquement.\\
+    \textbf{Hors périmètre} : Dashboard admin (\filepath{/admin/*}) — \textbf{non touché par Ramzi} (normal, non assigné).
+  \end{tcolorbox}
+
+  \vfill
+  {\small
+  Branche : \texttt{feature/ramzi-pages} (mergée PR \#1)\\
+  Commits Ramzi : \texttt{c0527a4}, \texttt{5d6bd80}, \texttt{343b5fc}\\
+  Site prod : \url{https://bz-family-ten.vercel.app}\\
+  Date du bilan : 14 août 2026}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ── 1. Synthèse ───────────────────────────────────────────────
+\section{Synthèse exécutive}
+
+Ramzi a livré une \textbf{première version solide} des 5 pages qui lui étaient assignées. Le design général est aligné avec la direction éditoriale du site (hero sombre \texttt{bg-encre}, \texttt{SectionIntro}, \texttt{FadeUp}, typographie display). Le build de production (\texttt{npm run build}) \textbf{passe sans erreur}.
+
+\begin{okbox}[Points positifs]
+\begin{itemize}
+  \item 5 pages assignées traitées : \filepath{/a-propos}, \filepath{/nos-actions}, \filepath{/galerie}, \filepath{/faire-un-don}, \filepath{/politique-confidentialite}.
+  \item Extraction des données vers \filepath{src/lib/data/ramzi-pages.ts} — bonne pratique.
+  \item Pages détail actions avec \texttt{generateStaticParams}, \texttt{generateMetadata} et OpenGraph.
+  \item Galerie avec filtres + lightbox basique.
+  \item Formulaire Stripe (\texttt{DonationForm}) \textbf{non modifié} — respect de la consigne.
+  \item \textbf{Aucune modification du dashboard admin} — périmètre respecté.
+\end{itemize}
+\end{okbox}
+
+\begin{warnbox}[Travail incomplet]
+\begin{itemize}
+  \item Contenus placeholder (bureau, photos dupliquées, textes non validés par l'association).
+  \item Plusieurs exigences du livret non atteintes (stats, lightbox complète, style actions landing).
+  \item Page légale RGPD créée mais \textbf{non validée juridiquement} et incomplète.
+  \item Aucune preuve de tests mobile / parcours don livrée.
+\end{itemize}
+\end{warnbox}
+
+\begin{errbox}[Fautes identifiées]
+\begin{itemize}
+  \item Modifications \textbf{hors périmètre} (accueil, Footer, utils).
+  \item Introduction d'un \textbf{BOM UTF-8} dans certains fichiers (commit du 12 août).
+  \item Images galerie dupliquées pour atteindre 12 entrées sans 12 fichiers distincts.
+  \item Accessibilité lightbox insuffisante (clavier, focus).
+  \item Incohérences de dates et contenu (2018 vs 2019).
+\end{itemize}
+\end{errbox}
+
+\subsection{Tableau de progression global}
+
+\begin{tabularx}{\textwidth}{@{}lXcc@{}}
+\toprule
+\textbf{Page} & \textbf{Route} & \textbf{Avancement} & \textbf{Qualité} \\
+\midrule
+À propos & \filepath{/a-propos} & 75\% & \partial \\
+Nos actions (liste) & \filepath{/nos-actions} & 70\% & \partial \\
+Actions détail (×3) & \filepath{/nos-actions/[slug]} & 80\% & \partial \\
+Galerie & \filepath{/galerie} & 65\% & \partial \\
+Faire un don & \filepath{/faire-un-don} & 85\% & \done \\
+Page succès don & \filepath{/faire-un-don/succes} & 90\% & \done \\
+Politique confidentialité & \filepath{/politique-confidentialite} & 60\% & \partial \\
+\midrule
+\textbf{Dashboard admin} & \filepath{/admin/*} & 0\% & \na \\
+\bottomrule
+\end{tabularx}
+
+\vspace{0.5cm}
+\noindent\textit{Note : le dashboard admin n'était pas dans le périmètre Ramzi. Son état « non touché » est attendu et correct.}
+
+\newpage
+
+% ── 2. Commits et fichiers ────────────────────────────────────
+\section{Historique Git et périmètre réel}
+
+\subsection{Commits de Ramzi}
+
+\begin{tabular}{@{}llp{7cm}@{}}
+\toprule
+\textbf{Hash} & \textbf{Date} & \textbf{Message} \\
+\midrule
+\texttt{c0527a4} & 07/08/2026 & Finalisation des pages publiques Ramzi (PR \#1) \\
+\texttt{5d6bd80} & 08/08/2026 & Finaliser la page À propos \\
+\texttt{343b5fc} & 12/08/2026 & Finalisation des pages publiques semaine 1 \\
+\bottomrule
+\end{tabular}
+
+\subsection{Fichiers modifiés par Ramzi (périmètre assigné)}
+
+\begin{itemize}
+  \item \filepath{src/app/(public)/a-propos/page.tsx}
+  \item \filepath{src/app/(public)/nos-actions/page.tsx}
+  \item \filepath{src/app/(public)/nos-actions/[slug]/page.tsx}
+  \item \filepath{src/app/(public)/galerie/page.tsx}
+  \item \filepath{src/app/(public)/galerie/GalleryClient.tsx} \textit{(nouveau)}
+  \item \filepath{src/app/(public)/faire-un-don/page.tsx}
+  \item \filepath{src/app/(public)/faire-un-don/succes/page.tsx}
+  \item \filepath{src/app/(public)/politique-confidentialite/page.tsx} \textit{(nouveau)}
+  \item \filepath{src/lib/data/ramzi-pages.ts} \textit{(nouveau)}
+\end{itemize}
+
+\subsection{Fichiers modifiés hors périmètre — faute de process}
+
+\begin{errbox}[Modifications non autorisées sans accord]
+Ramzi a également modifié, dans le commit \texttt{343b5fc} :
+\begin{itemize}
+  \item \filepath{src/app/(public)/page.tsx} — page d'accueil (interdite sans accord tuteur)
+  \item \filepath{src/components/layout/Footer.tsx} — changement typographique mineur (tiret)
+  \item \filepath{src/lib/utils.ts} — \texttt{siteConfig.description} (impact global SEO)
+\end{itemize}
+\textbf{Conséquence} : risque de conflit avec d'autres stagiaires / tuteur. À ne plus refaire.
+\end{errbox}
+
+\subsection{Dashboard admin — confirmation}
+
+Analyse du dossier \filepath{src/app/(admin)/} :
+\begin{itemize}
+  \item \textbf{Aucun commit} de Ramzi sur \filepath{/admin/dashboard}, \filepath{/admin/actualites}, \filepath{/admin/evenements}, \filepath{/admin/benevoles}, \filepath{/admin/dons}, \filepath{/admin/login}.
+  \item Les seuls commits admin antérieurs viennent du tuteur (déploiement Vercel, auth, logo).
+\end{itemize}
+
+\begin{okbox}[Conclusion admin]
+Ramzi \textbf{n'a pas touché au dashboard admin}. Ce n'est pas une lacune : cette zone n'était pas assignée. Le back-office reste à développer séparément (par le tuteur ou une mission future).
+\end{okbox}
+
+\newpage
+
+% ── 3. Analyse page par page ──────────────────────────────────
+\section{Analyse détaillée page par page}
+
+\subsection{À propos — \filepath{/a-propos}}
+
+\textbf{Fichier} : \filepath{src/app/(public)/a-propos/page.tsx}
+
+\subsubsection{Ce qui a été fait}
+\begin{itemize}
+  \item Hero sombre avec \texttt{SectionIntro}, image, CTA bénévole + contact.
+  \item Timeline verticale 4 étapes (2019, 2021, 2024, 2026) avec animations \texttt{FadeUp}.
+  \item Section mission \& vision (2 cartes + image).
+  \item 4 cartes valeurs avec icônes Lucide.
+  \item Section bureau avec placeholders (initiales + rôle).
+  \item CTA final sur fond accent.
+  \item Metadata SEO présente.
+\end{itemize}
+
+\subsubsection{Fautes et manques}
+
+\begin{longtable}{@{}p{0.28\textwidth}p{0.62\textwidth}@{}}
+\toprule
+\textbf{Type} & \textbf{Détail} \\
+\midrule
+\endhead
+Contenu &
+Dates incohérentes : timeline commence en \textbf{2019}, alors que d'autres textes du site mentionnent \textbf{2018}. Harmoniser avec l'association. \\
+\midrule
+Contenu &
+Section bureau : tous les membres affichent « Membre à confirmer » — pas de noms, pas de photos réelles. \\
+\midrule
+Design &
+\textbf{Même image} (\filepath{/images/about.jpg}) utilisée 2 fois (hero + mission) — manque de variété visuelle. \\
+\midrule
+Livret &
+Section \textbf{chiffres clés} absente (stats : 850 familles, 120 événements, etc. dans \filepath{mock.ts}). \\
+\midrule
+Contenu &
+Textes rédigés par le stagiaire, \textbf{non validés} par l'association (risque d'inexactitudes). \\
+\midrule
+Accessibilité &
+\texttt{h1} en \texttt{sr-only} dans le hero — acceptable, mais vérifier qu'un seul \texttt{h1} visible par section logique. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Nos actions — \filepath{/nos-actions} + détails}
+
+\textbf{Fichiers} : \filepath{nos-actions/page.tsx}, \filepath{nos-actions/[slug]/page.tsx}, \filepath{ramzi-pages.ts}
+
+\subsubsection{Ce qui a été fait}
+\begin{itemize}
+  \item Liste 3 actions en grille responsive, cartes premium.
+  \item Données centralisées dans \texttt{actionDetails}.
+  \item Pages détail : hero image, sidebar chiffre clé + citation, 3 paragraphes, mini-galerie 3 photos, CTA don + contact.
+  \item \texttt{generateStaticParams} + metadata OpenGraph.
+\end{itemize}
+
+\subsubsection{Fautes et manques}
+
+\begin{longtable}{@{}p{0.28\textwidth}p{0.62\textwidth}@{}}
+\toprule
+\textbf{Type} & \textbf{Détail} \\
+\midrule
+\endhead
+Design &
+La consigne demandait de s'inspirer de \filepath{src/components/home/Actions.tsx} (scroll horizontal épinglé, crossfade). Ramzi a fait une \textbf{grille statique} — écart notable avec la landing. \\
+\midrule
+Contenu &
+Chaque fiche détail n'a que \textbf{3 paragraphes} ; le livret exigeait \textbf{3 à 5 paragraphes} + contenu validé association. \\
+\midrule
+CTA &
+CTA détail = « Parler à l'équipe » (\filepath{/contact}) au lieu de « Devenir bénévole » comme suggéré dans le livret. \\
+\midrule
+Technique &
+Commit \texttt{343b5fc} : \textbf{BOM UTF-8} (\texttt{\textbackslash xEF\textbackslash xBB\textbackslash xBF}) ajouté en tête de \filepath{[slug]/page.tsx}. Peut causer des bugs subtils. À supprimer. \\
+\midrule
+Données &
+Label « Quartier » pour lien social vs « Social » / « Lien social » ailleurs — incohérence terminologique. \\
+\midrule
+Images &
+Certaines photos détail réutilisent des images galerie génériques, pas des photos spécifiques à l'action. \\
+\bottomrule
+\end{longtable}
+
+\subsection{Galerie — \filepath{/galerie}}
+
+\textbf{Fichiers} : \filepath{galerie/page.tsx}, \filepath{galerie/GalleryClient.tsx}
+
+\subsubsection{Ce qui a été fait}
+\begin{itemize}
+  \item Hero harmonisé.
+  \item 5 filtres : Tout, Événements, Actions, Bénévoles, Quartier.
+  \item 12 entrées dans \texttt{galleryItems}.
+  \item Lightbox modal au clic (overlay sombre + fermeture bouton X).
+  \item Grille avec variation de taille (\texttt{index \% 5 === 0}).
+\end{itemize}
+
+\subsubsection{Fautes et manques}
+
+\begin{longtable}{@{}p{0.28\textwidth}p{0.62\textwidth}@{}}
+\toprule
+\textbf{Type} & \textbf{Détail} \\
+\midrule
+\endhead
+Contenu &
+\textbf{12 entrées mais seulement 9 fichiers} dans \filepath{public/images/gallery/}. Items 10, 11, 12 \textbf{recyclent} les images 1, 7, 8 — contenu factice. \\
+\midrule
+Accessibilité &
+Lightbox : \textbf{pas de touche Escape}, pas de navigation clavier \textbf{précédent/suivant}, pas de piège focus, pas de verrouillage scroll body. \\
+\midrule
+Accessibilité &
+Pas de \texttt{aria-label} sur le titre du dialog lightbox ; fermeture uniquement par clic overlay ou bouton. \\
+\midrule
+Design &
+Effet masonry (\texttt{lg:row-span-2}) \textbf{non fonctionnel} : la grille CSS n'a pas \texttt{grid-auto-rows} / \texttt{dense} — les grandes tuiles ne s'affichent pas comme prévu. \\
+\midrule
+Livret &
+Navigation prev/next dans lightbox — \textbf{non implémentée}. \\
+\midrule
+Optionnel &
+Section vidéo YouTube absente (optionnelle mais demandée si URL disponible). \\
+\bottomrule
+\end{longtable}
+
+\subsection{Faire un don — \filepath{/faire-un-don} + succès}
+
+\subsubsection{Ce qui a été fait}
+\begin{itemize}
+  \item Hero \texttt{SectionIntro} theme dark.
+  \item Barres de progression 40\% / 35\% / 25\% avec descriptions.
+  \item Encart réduction fiscale.
+  \item \texttt{DonationForm} intact (bonne pratique).
+  \item Page succès harmonisée avec design cohérent.
+\end{itemize}
+
+\subsubsection{Fautes et manques}
+
+\begin{longtable}{@{}p{0.28\textwidth}p{0.62\textwidth}@{}}
+\toprule
+\textbf{Type} & \textbf{Détail} \\
+\midrule
+\endhead
+Tests &
+Aucune preuve que le parcours Stripe complet a été testé (local + prod). \\
+\midrule
+Légal &
+Formulation fiscale « peut aller jusqu'à 66\% » — doit être \textbf{validée} (association reconnue d'intérêt général ? reçu fiscal ?). \\
+\midrule
+Lint &
+\texttt{DonationForm.tsx} a une erreur ESLint préexistante (\texttt{window.location.href}) — Ramzi n'y a pas touché (OK), mais le tuteur doit corriger séparément. \\
+\midrule
+UX &
+Pas de mention explicite des montants minimum / sécurité PCI au-delà de « Paiement via Stripe ». \\
+\bottomrule
+\end{longtable}
+
+\subsection{Politique de confidentialité — \filepath{/politique-confidentialite}}
+
+\subsubsection{Ce qui a été fait}
+\begin{itemize}
+  \item Page créée (plus de 404 Footer).
+  \item 7 sections RGPD structurées.
+  \item Date de mise à jour (12 août 2026).
+  \item Metadata SEO.
+\end{itemize}
+
+\subsubsection{Fautes et manques}
+
+\begin{longtable}{@{}p{0.28\textwidth}p{0.62\textwidth}@{}}
+\toprule
+\textbf{Type} & \textbf{Détail} \\
+\midrule
+\endhead
+Légal &
+Adresse postale complète du responsable de traitement \textbf{absente} (seul l'email via \texttt{siteConfig.email}). \\
+\midrule
+Légal &
+Pas de mention du \textbf{droit de réclamation auprès de la CNIL}. \\
+\midrule
+Légal &
+Sous-traitants non listés : \textbf{Stripe} (paiement), \textbf{Resend} (emails), \textbf{Vercel} (hébergement), \textbf{Supabase} (BDD). \\
+\midrule
+Légal &
+Pas de procédure concrète pour exercer ses droits (email type, délai de réponse 1 mois). \\
+\midrule
+Validation &
+Contenu \textbf{non validé} par le tuteur / association — risque juridique en production. \\
+\midrule
+Design &
+Hero animé (\texttt{SectionIntro}) alors que le livret recommandait une page sobre sans animations lourdes. \\
+\bottomrule
+\end{longtable}
+
+\newpage
+
+% ── 4. Fautes transversales ───────────────────────────────────
+\section{Fautes transversales (toutes pages)}
+
+\subsection{Process et Git}
+
+\begin{enumerate}
+  \item \textbf{Périmètre dépassé} : modification de la page d'accueil, du Footer et de \texttt{siteConfig} sans autorisation.
+  \item \textbf{BOM UTF-8} introduit dans \filepath{page.tsx} et \filepath{nos-actions/[slug]/page.tsx} — à corriger immédiatement.
+  \item \textbf{Pas de livrables formalisés} : aucune PR récente avec screenshots desktop/mobile pour le commit du 12 août.
+  \item \textbf{Contenu inventé} : textes bureau, timeline, citations présentés comme définitifs alors qu'ils attendent validation.
+\end{enumerate}
+
+\subsection{Technique}
+
+\begin{enumerate}
+  \item Pas de tests \texttt{npm run lint} documentés sur les fichiers Ramzi (le projet a des erreurs lint globales).
+  \item Composant \texttt{GalleryClient} : gestion d'état lightbox sans \texttt{useEffect} pour clavier — dette accessibilité.
+  \item Clés React dupliquées possibles dans galerie actions si même \texttt{src} photo réutilisé (\texttt{key=\{photo\}}).
+\end{enumerate}
+
+\subsection{Design et cohérence}
+
+\begin{enumerate}
+  \item Bon alignement global avec la charte, mais \textbf{écart avec la landing} sur la page Actions (pas de scroll épinglé).
+  \item Répétition d'images (about.jpg ×2, galerie dupliquée).
+  \item Typographie : mélange \texttt{SectionIntro} et titres manuels \texttt{font-display} — cohérent mais à uniformiser sur les CTA finaux.
+\end{enumerate}
+
+\subsection{Ce que Ramzi n'avait PAS à faire}
+
+\begin{itemize}
+  \item Dashboard admin (\filepath{/admin/dashboard}, CRUD actualités/événements/bénévoles/dons).
+  \item Pages assignées à Salah (contact, événements, actualités, partenaires, bénévole, mentions légales).
+  \item Configuration Vercel, Supabase, Stripe, variables d'environnement.
+\end{itemize}
+
+\newpage
+
+% ── 5. Tâches restantes ───────────────────────────────────────
+\section{Plan de tâches restantes — Ramzi (détaillé)}
+
+\textit{Chaque tâche doit être cochée, testée sur mobile (375px) et desktop (1280px), puis commitée sur une branche \texttt{feature/ramzi-pages-v2} avec PR et 2 screenshots minimum.}
+
+\subsection{Tâches urgentes (priorité 1)}
+
+\begin{enumerate}
+  \checkitem \textbf{Supprimer le BOM UTF-8} dans :
+  \begin{itemize}
+    \item \filepath{src/app/(public)/page.tsx}
+    \item \filepath{src/app/(public)/nos-actions/[slug]/page.tsx}
+  \end{itemize}
+  Méthode : réenregistrer en UTF-8 \textbf{sans BOM} (VS Code : barre status encodage → Save with Encoding → UTF-8).
+
+  \checkitem \textbf{Annuler les modifications hors périmètre} ou les isoler dans une PR séparée avec accord tuteur :
+  \begin{itemize}
+    \item Restaurer \filepath{src/app/(public)/page.tsx} si le changement n'était qu'un BOM.
+    \item Restaurer \filepath{src/components/layout/Footer.tsx} et \filepath{src/lib/utils.ts} sauf si le tuteur valide le tiret cadratin → tiret simple.
+  \end{itemize}
+
+  \checkitem \textbf{Obtenir et intégrer le contenu validé} par l'association :
+  \begin{itemize}
+    \item Date exacte de fondation (2018 ou 2019 ?).
+    \item Noms + photos du bureau (4 personnes minimum).
+    \item Textes mission / vision officiels.
+  \end{itemize}
+\end{enumerate}
+
+\subsection{Page À propos — tâches restantes}
+
+\begin{enumerate}
+  \checkitem Ajouter section \textbf{Chiffres clés} :
+  \begin{itemize}
+    \item Reprendre \texttt{stats} de \filepath{src/lib/data/mock.ts}.
+    \item Affichage en bandeau ou grille 4 colonnes avec \texttt{FadeUp}.
+    \item Option : reprendre le composant \filepath{src/components/home/Stats.tsx}.
+  \end{itemize}
+
+  \checkitem Remplacer les placeholders bureau par les \textbf{vrais membres} :
+  \begin{itemize}
+    \item Structure : \texttt{\{ name, role, photo?, bio? \}} dans \filepath{ramzi-pages.ts}.
+    \item Photo ou avatar initiales si pas de photo.
+  \end{itemize}
+
+  \checkitem Utiliser \textbf{2 images différentes} (hero vs mission) :
+  \begin{itemize}
+    \item Ajouter \filepath{public/images/about-team.jpg} ou équivalent.
+    \item Mettre à jour \filepath{src/lib/data/images.ts}.
+  \end{itemize}
+
+  \checkitem Harmoniser la date de fondation sur \textbf{tout le site} (Footer, timeline, textes).
+
+  \checkitem Tester responsive : timeline sur mobile (padding gauche, points alignés).
+\end{enumerate}
+
+\subsection{Page Nos actions — tâches restantes}
+
+\begin{enumerate}
+  \checkitem \textbf{Aligner le design avec la landing} :
+  \begin{itemize}
+    \item Option A (recommandée) : réutiliser / adapter \filepath{src/components/home/Actions.tsx} sur la page liste.
+    \item Option B : ajouter un bandeau horizontal scroll avec les 3 piliers + métriques.
+  \end{itemize}
+
+  \checkitem Enrichir chaque fiche détail (\texttt{actionDetails}) :
+  \begin{itemize}
+    \item Passer de 3 à \textbf{4 ou 5 paragraphes} par action.
+    \item Ajouter sous-section « Comment participer ? » (bénévole, don, matériel).
+    \item Remplacer photos génériques par photos réelles par action.
+  \end{itemize}
+
+  \checkitem Uniformiser les labels : « Lien social » / « Quartier » / « Social » → \textbf{un seul terme}.
+
+  \checkitem Ajouter CTA \textbf{Devenir bénévole} (\filepath{/devenir-benevole}) en plus du don sur les pages détail.
+
+  \checkitem Vérifier les clés React uniques dans la galerie photos détail (\texttt{key=\{photo + index\}}).
+\end{enumerate}
+
+\subsection{Page Galerie — tâches restantes}
+
+\begin{enumerate}
+  \checkitem Ajouter \textbf{3 photos uniques minimum} dans \filepath{public/images/gallery/} (10.jpg, 11.jpg, 12.jpg) pour supprimer les doublons.
+
+  \checkitem Compléter la lightbox :
+  \begin{itemize}
+    \item Touche \textbf{Escape} pour fermer.
+    \item Boutons \textbf{Précédent / Suivant} (ou flèches clavier).
+    \item \texttt{useEffect} : \texttt{document.body.style.overflow = 'hidden'} quand ouverte.
+    \item Focus trap dans le dialog (Tab cycle).
+    \item \texttt{aria-label="Visionneuse — \{titre\}"}.
+  \end{itemize}
+
+  \checkitem Corriger la grille masonry OU simplifier en grille uniforme (supprimer \texttt{row-span-2} non fonctionnel).
+
+  \checkitem Ajouter état vide : « Aucune photo dans cette catégorie » si filtre vide.
+
+  \checkitem (Optionnel) Section vidéo embed si l'association fournit une URL YouTube.
+
+  \checkitem Optimiser images : $<$ 300 Ko chacune, format WebP si possible.
+\end{enumerate}
+
+\subsection{Page Faire un don — tâches restantes}
+
+\begin{enumerate}
+  \checkitem \textbf{Tester le parcours complet} :
+  \begin{itemize}
+    \item Local : sélection montant → redirection Stripe checkout → retour \filepath{/faire-un-don/succes}.
+    \item Documenter le résultat (capture + mention env test/prod).
+  \end{itemize}
+
+  \checkitem Valider avec le tuteur le texte \textbf{réduction fiscale 66\%} et statut association.
+
+  \checkitem Ajouter encart réassurance : lock SSL, pas de stockage CB sur le site.
+
+  \checkitem Vérifier page succès : message si email confirmation non envoyé (Resend non configuré).
+\end{enumerate}
+
+\subsection{Politique de confidentialité — tâches restantes}
+
+\begin{enumerate}
+  \checkitem Compléter le contenu légal (avec validation tuteur) :
+  \begin{itemize}
+    \item Adresse postale complète BZ Family.
+    \item Liste des sous-traitants : Stripe, Resend, Vercel, Supabase.
+    \item Droit de réclamation CNIL + lien \url{https://www.cnil.fr}.
+    \item Procédure d'exercice des droits : envoyer un email à \texttt{contact@bzfamily.org}, réponse sous 30 jours.
+    \item Transferts hors UE (Vercel/Stripe USA) si applicable.
+  \end{itemize}
+
+  \checkitem Simplifier le hero (page légale sobre — pas d'animation lourde).
+
+  \checkitem Ajouter lien croisé vers \filepath{/mentions-legales} (créée par Salah).
+
+  \checkitem Faire relire la page par le tuteur avant mise en prod définitive.
+\end{enumerate}
+
+\subsection{Tâches transversales finales}
+
+\begin{enumerate}
+  \checkitem Lancer \texttt{npm run build} — 0 erreur.
+
+  \checkitem Vérifier les 5 routes Ramzi dans le sitemap (\filepath{/sitemap.xml}).
+
+  \checkitem Fournir \textbf{2 screenshots} par page (mobile + desktop).
+
+  \checkitem Rédiger la PR avec :
+  \begin{itemize}
+    \item Liste des pages modifiées.
+    \item Contenus encore en attente association.
+    \item Checklist cochée ci-dessous.
+  \end{itemize}
+
+  \checkitem \textbf{Ne pas modifier} : \filepath{/admin/*}, pages Salah, \texttt{DonationForm} logique Stripe.
+\end{enumerate}
+
+\newpage
+
+% ── 6. Checklist finale ───────────────────────────────────────
+\section{Checklist de validation finale (Ramzi)}
+
+\subsection{À propos}
+\begin{itemize}
+  \checkitem Hero + timeline + mission + valeurs + bureau réels
+  \checkitem Section chiffres clés
+  \checkitem 2 images distinctes
+  \checkitem Dates cohérentes site-wide
+  \checkitem Mobile OK
+\end{itemize}
+
+\subsection{Nos actions}
+\begin{itemize}
+  \checkitem Design aligné landing (scroll ou équivalent premium)
+  \checkitem 3 fiches détail : 4–5 paragraphes + photos réelles
+  \checkitem CTA bénévole + don
+  \checkitem Metadata + OpenGraph OK
+  \checkitem Pas de BOM / erreurs TS
+\end{itemize}
+
+\subsection{Galerie}
+\begin{itemize}
+  \checkitem 12 images uniques
+  \checkitem Filtres OK
+  \checkitem Lightbox : Escape + prev/next + focus
+  \checkitem Grille corrigée (masonry ou uniforme)
+  \checkitem Mobile OK
+\end{itemize}
+
+\subsection{Faire un don}
+\begin{itemize}
+  \checkitem Parcours Stripe testé
+  \checkitem Texte fiscal validé
+  \checkitem Page succès OK
+  \checkitem Formulaire non cassé
+\end{itemize}
+
+\subsection{Politique de confidentialité}
+\begin{itemize}
+  \checkitem Contenu RGPD complet et validé tuteur
+  \checkitem Sous-traitants listés
+  \checkitem CNIL mentionnée
+  \checkitem Hero sobre
+\end{itemize}
+
+\subsection{Process}
+\begin{itemize}
+  \checkitem Aucune modif hors périmètre sans accord
+  \checkitem PR avec screenshots
+  \checkitem Admin dashboard non touché (confirmé)
+\end{itemize}
+
+\vfill
+\begin{center}
+\small\textcolor{bzgray}{Document interne BZ Family — Bilan Ramzi — 14 août 2026}
+\end{center}
+
+\end{document}

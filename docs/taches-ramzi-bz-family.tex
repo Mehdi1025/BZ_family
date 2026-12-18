@@ -1,0 +1,1058 @@
+% !TEX program = pdflatex
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{listings}
+
+\definecolor{bzblue}{HTML}{1E40AF}
+\definecolor{bzaccent}{HTML}{F59E0B}
+\definecolor{bzgray}{HTML}{6B7280}
+\definecolor{codebg}{HTML}{F3F4F6}
+
+\tcbset{
+  colback=codebg,
+  colframe=bzblue!40,
+  boxrule=0.6pt,
+  arc=3pt,
+  left=8pt, right=8pt, top=6pt, bottom=6pt,
+}
+
+\newtcolorbox{consigne}[1][]{
+  colback=bzaccent!8,
+  colframe=bzaccent!70,
+  fonttitle=\bfseries,
+  title=#1,
+}
+
+\newtcolorbox{interdit}{
+  colback=red!5,
+  colframe=red!50,
+  title=\textbf{Ne pas toucher},
+}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=bzblue,
+  urlcolor=bzblue,
+  pdftitle={Tâches Ramzi - BZ Family},
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{bzgray}{BZ Family — Tâches Ramzi}}
+\fancyhead[R]{\small\textcolor{bzgray}{\thepage}}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\titleformat{\section}{\Large\bfseries\color{bzblue}}{}{0em}{}[\titlerule]
+\titleformat{\subsection}{\large\bfseries\color{bzblue!85}}{}{0em}{}
+
+\newcommand{\filepath}[1]{\texttt{#1}}
+\newcommand{\checkitem}[1]{\item[$\square$] #1}
+
+\setlist[itemize]{leftmargin=*, itemsep=4pt}
+\setlist[enumerate]{leftmargin=*, itemsep=6pt}
+
+\begin{document}
+
+\begin{titlepage}
+  \centering
+  \vspace*{2cm}
+  {\Huge\bfseries\color{bzblue} BZ Family}\\[0.5cm]
+  {\LARGE Feuille de route — Ramzi}\\[0.4cm]
+  {\large Tâches restantes — Pages publiques \textbf{+ Dashboard admin}}\\[1.5cm]
+
+  \begin{tcolorbox}[colback=white, colframe=bzblue, width=0.85\textwidth]
+    \textbf{Stagiaire} : Ramzi (KHELIL Mohamed)\\
+    \textbf{Branche Git} : \texttt{feature/ramzi-pages-v2}\\
+    \textbf{Repo} : \url{https://github.com/Mehdi1025/BZ_family}\\
+    \textbf{Site prod} : \url{https://bz-family-ten.vercel.app}
+  \end{tcolorbox}
+
+  \vfill
+  {\small Document de travail — août 2026}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ─────────────────────────────────────────────────────────────
+\section{Contexte : où en es-tu ?}
+
+Tu as déjà livré une \textbf{première version} de tes 5 pages publiques. Prochaine étape : les \textbf{compléter} côté site visiteur \textbf{et} construire le \textbf{back-office admin} pour gérer le contenu et les données liées à ton périmètre (dons, actions, galerie).
+
+Ce document liste tout ce qu'il te reste à faire. Chaque tâche est expliquée : \textit{pourquoi}, \textit{comment}, \textit{où modifier}, \textit{comment vérifier}.
+
+\begin{consigne}[État actuel de l'admin]
+Aujourd'hui, l'admin (\filepath{/admin/login}) permet de se connecter et d'afficher des \textbf{listes en lecture seule} : dons, événements, bénévoles, actualités. Il n'y a \textbf{aucun CRUD} (créer / modifier / supprimer), pas de filtres, pas d'export. Les modèles Prisma \texttt{Action} et \texttt{GalleryMedia} existent mais \textbf{n'ont pas de page admin}. C'est ton travail de compléter tout cela pour \textbf{tes} fonctionnalités.
+\end{consigne}
+
+\begin{interdit}
+\begin{itemize}
+  \item \textbf{Page d'accueil} (\filepath{src/app/(public)/page.tsx}) — ne pas modifier sans accord du tuteur.
+  \item \textbf{Pages publiques de Salah} : contact, événements, actualités, partenaires, bénévole, mentions légales.
+  \item \textbf{Admin de Salah} (tu peux lire le code, mais ne pas implémenter à sa place) : CRUD événements, actualités, candidatures bénévoles, partenaires.
+  \item \textbf{Logique Stripe checkout} dans \filepath{DonationForm.tsx} et \filepath{api/stripe/checkout} — ne pas casser ; tu gères l'admin des dons, pas le flux de paiement.
+\end{itemize}
+\end{interdit}
+
+\subsection{Tes fichiers — pages publiques}
+
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Page publique} & \textbf{Fichier(s)} \\
+\midrule
+À propos & \filepath{src/app/(public)/a-propos/page.tsx} \\
+Nos actions & \filepath{nos-actions/page.tsx}, \filepath{nos-actions/[slug]/page.tsx} \\
+Galerie & \filepath{galerie/page.tsx}, \filepath{galerie/GalleryClient.tsx} \\
+Faire un don & \filepath{faire-un-don/page.tsx}, \filepath{faire-un-don/succes/page.tsx} \\
+Confidentialité & \filepath{politique-confidentialite/page.tsx} \\
+Données (temporaire) & \filepath{src/lib/data/ramzi-pages.ts} \\
+Images & \filepath{public/images/}, \filepath{public/images/gallery/} \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Tes fichiers — dashboard admin}
+
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Module admin} & \textbf{Fichier(s) à créer ou compléter} \\
+\midrule
+Layout + navigation & \filepath{src/app/(admin)/admin/(panel)/layout.tsx} \\
+Dashboard & \filepath{admin/(panel)/dashboard/page.tsx} \\
+Dons & \filepath{admin/(panel)/dons/page.tsx} + API \\
+Actions (nouveau) & \filepath{admin/(panel)/actions/page.tsx}, \filepath{actions/[id]/page.tsx} + API \\
+Galerie admin (nouveau) & \filepath{admin/(panel)/galerie/page.tsx} + API \\
+Routes API sécurisées & \filepath{src/app/api/admin/dons/}, \filepath{actions/}, \filepath{galerie/} \\
+Schéma BDD & \filepath{prisma/schema.prisma} (modèles déjà présents) \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Correspondance page publique ↔ admin}
+
+\begin{tabularx}{\textwidth}{@{}lXl@{}}
+\toprule
+\textbf{Site public} & \textbf{Gestion admin} & \textbf{Modèle Prisma} \\
+\midrule
+\texttt{/faire-un-don} & \texttt{/admin/dons} & \texttt{Donation} \\
+\texttt{/nos-actions} & \texttt{/admin/actions} & \texttt{Action} \\
+\texttt{/galerie} & \texttt{/admin/galerie} & \texttt{GalleryMedia} \\
+\texttt{/a-propos} & (contenu statique ou futur CMS) & — \\
+\texttt{/politique-confidentialite} & (texte statique) & — \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Règles de livraison}
+
+\begin{enumerate}
+  \item Travailler sur la branche \texttt{feature/ramzi-pages-v2}.
+  \item Une Pull Request avec \textbf{2 captures d'écran} par page (mobile 375px + desktop).
+  \item Lancer \texttt{npm run build} avant de soumettre — le build ne doit pas échouer.
+  \item Ne jamais committer le fichier \filepath{.env}.
+\end{enumerate}
+
+\newpage
+
+% ─────────────────────────────────────────────────────────────
+\section{Tâches urgentes (à faire en premier)}
+
+\subsection{Tâche U1 — Corriger le BOM UTF-8}
+
+\textbf{Problème} : dans ton commit du 12 août, un caractère invisible (BOM UTF-8) a été ajouté au début de certains fichiers. Cela peut provoquer des bugs difficiles à diagnostiquer.
+
+\textbf{Fichiers concernés} :
+\begin{itemize}
+  \item \filepath{src/app/(public)/page.tsx} \textit{(hors périmètre — signale au tuteur, ne corrige que si autorisé)}
+  \item \filepath{src/app/(public)/nos-actions/[slug]/page.tsx}
+\end{itemize}
+
+\textbf{Comment faire} :
+\begin{enumerate}
+  \item Ouvrir le fichier dans VS Code / Cursor.
+  \item Cliquer sur l'encodage en bas à droite (ex. « UTF-8 with BOM »).
+  \item Choisir « Save with Encoding » → \textbf{UTF-8} (sans BOM).
+  \item Sauvegarder et vérifier que le fichier commence bien par \texttt{import}, pas par un caractère invisible.
+\end{enumerate}
+
+\textbf{Vérification} : le fichier s'ouvre normalement, \texttt{npm run build} OK.
+
+---
+
+\subsection{Tâche U2 — Ne plus modifier les fichiers hors périmètre}
+
+\textbf{Problème} : tu as modifié la page d'accueil, le Footer et \filepath{utils.ts} sans que ce soit demandé.
+
+\textbf{Action} :
+\begin{itemize}
+  \item À partir de maintenant, ne touche \textbf{que} aux fichiers listés en section 1.
+  \item Si tu as besoin de changer \filepath{siteConfig} (adresse, email), demande d'abord au tuteur.
+\end{itemize}
+
+---
+
+\subsection{Tâche U3 — Obtenir le contenu réel de l'association}
+
+\textbf{Problème} : plusieurs textes sont inventés ou en placeholder (« Membre à confirmer », dates approximatives).
+
+\textbf{Demander au tuteur / à l'association} :
+\begin{itemize}
+  \item Date exacte de fondation (2018 ou 2019 ?).
+  \item Noms, rôles et photos des 4 membres du bureau.
+  \item Textes officiels mission / vision.
+  \item Photos réelles pour chaque action et pour la galerie.
+  \item Validation du texte réduction fiscale (66\%).
+  \item Validation du texte RGPD (politique de confidentialité).
+\end{itemize}
+
+\textbf{Où intégrer} : principalement dans \filepath{ramzi-pages.ts} et \filepath{public/images/}.
+
+\newpage
+
+% ─────────────────────────────────────────────────────────────
+\section{Page 1 — À propos (\filepath{/a-propos})}
+
+\subsection{Tâche A1 — Ajouter la section « Chiffres clés »}
+
+\textbf{Pourquoi} : la page d'accueil affiche déjà des stats (850 familles, 120 événements…). La page À propos doit les reprendre pour renforcer la crédibilité.
+
+\textbf{Où} : \filepath{src/app/(public)/a-propos/page.tsx}
+
+\textbf{Comment} :
+\begin{enumerate}
+  \item Importer \texttt{stats} depuis \filepath{src/lib/data/mock.ts}.
+  \item Ajouter une section \textbf{après les valeurs} et \textbf{avant le bureau}, par exemple :
+  \begin{itemize}
+    \item Titre : « BZ Family en chiffres »
+    \item Grille 4 colonnes (2 sur mobile) avec chaque stat : nombre + label.
+    \item Animation \texttt{FadeUp} sur chaque carte.
+  \end{itemize}
+  \item Tu peux t'inspirer du composant \filepath{src/components/home/Stats.tsx} (optionnel : le réutiliser directement).
+\end{enumerate}
+
+\textbf{Vérification} : section visible sur mobile et desktop, chiffres lisibles.
+
+---
+
+\subsection{Tâche A2 — Remplacer les placeholders du bureau}
+
+\textbf{Pourquoi} : actuellement tous les membres affichent « Membre à confirmer » — ce n'est pas présentable en production.
+
+\textbf{Où} :
+\begin{itemize}
+  \item Créer un tableau \texttt{aboutTeam} dans \filepath{ramzi-pages.ts}
+  \item L'utiliser dans \filepath{a-propos/page.tsx} à la place de \texttt{teamPlaceholders}
+\end{itemize}
+
+\textbf{Structure de données recommandée} :
+\begin{lstlisting}
+export const aboutTeam = [
+  {
+    name: "Prénom Nom",
+    role: "Présidence",
+    photo: "/images/team/president.jpg", // optionnel
+    initials: "PN", // si pas de photo
+  },
+  // ... 3 autres membres
+];
+\end{lstlisting}
+
+\textbf{Comment afficher} :
+\begin{itemize}
+  \item Si \texttt{photo} existe → \texttt{MediaImage} ronde ou carrée arrondie.
+  \item Sinon → cercle avec initiales (comme maintenant, mais avec le vrai nom et rôle).
+\end{itemize}
+
+\textbf{Vérification} : 4 cartes avec vrais noms (ou message clair « Photo à venir » si pas encore disponible).
+
+---
+
+\subsection{Tâche A3 — Utiliser deux images différentes}
+
+\textbf{Problème} : \filepath{/images/about.jpg} est utilisée deux fois (hero + section mission).
+
+\textbf{Action} :
+\begin{enumerate}
+  \item Demander ou choisir une 2e photo (équipe, quartier, action terrain).
+  \item La placer dans \filepath{public/images/about-team.jpg} (ou autre nom).
+  \item L'ajouter dans \filepath{src/lib/data/images.ts} si besoin.
+  \item Hero → image 1 ; section mission → image 2.
+\end{enumerate}
+
+---
+
+\subsection{Tâche A4 — Harmoniser la date de fondation}
+
+\textbf{Problème} : la timeline commence en 2019, le Footer dit « Créée en 2019 », d'autres textes disent 2018.
+
+\textbf{Action} :
+\begin{enumerate}
+  \item Demander la date exacte au tuteur.
+  \item Mettre à jour \texttt{aboutTimeline} dans \filepath{ramzi-pages.ts}.
+  \item Vérifier qu'aucun texte de ta page ne contredit cette date.
+\end{enumerate}
+
+---
+
+\subsection{Tâche A5 — Tester le responsive de la timeline}
+
+\textbf{Comment vérifier} :
+\begin{itemize}
+  \item Ouvrir \url{http://localhost:3000/a-propos}
+  \item DevTools → mode mobile 375px
+  \item La frise verticale, les points et les cartes doivent rester alignés et lisibles
+  \item Aucun texte ne doit déborder ou être coupé
+\end{itemize}
+
+\newpage
+
+% ─────────────────────────────────────────────────────────────
+\section{Page 2 — Nos actions (\filepath{/nos-actions})}
+
+\subsection{Tâche B1 — Rapprocher le design de la page d'accueil}
+
+\textbf{Pourquoi} : sur l'accueil, les actions ont un rendu premium (scroll, grandes images, numérotation). Ta page liste est une grille simple — l'écart se voit.
+
+\textbf{Où} : \filepath{src/app/(public)/nos-actions/page.tsx}
+
+\textbf{Option recommandée} :
+\begin{enumerate}
+  \item Ouvrir \filepath{src/components/home/Actions.tsx} et comprendre sa structure.
+  \item Soit \textbf{réutiliser} ce composant sur la page (en l'adaptant légèrement),
+  \item Soit recréer un bandeau horizontal scroll avec les 3 piliers + métriques + lien vers détail.
+\end{enumerate}
+
+\textbf{Minimum attendu} : cartes plus éditoriales (grandes images, numéro 01/02/03, métrique visible, hover soigné).
+
+\textbf{Vérification} : en comparant \texttt{/} et \texttt{/nos-actions}, le niveau visuel doit être proche.
+
+---
+
+\subsection{Tâche B2 — Enrichir le contenu des 3 fiches détail}
+
+\textbf{Où} : \filepath{src/lib/data/ramzi-pages.ts} → tableau \texttt{actionDetails}
+
+\textbf{Pour chaque action} (\texttt{aide-alimentaire}, \texttt{accompagnement-scolaire}, \texttt{lien-social}) :
+
+\begin{enumerate}
+  \item Passer de \textbf{3 à 4 ou 5 paragraphes} dans \texttt{paragraphs}.
+  \item Ajouter une idée de contenu par paragraphe :
+  \begin{itemize}
+    \item Paragraphe 1 : le besoin du quartier
+    \item Paragraphe 2 : comment BZ Family agit concrètement
+    \item Paragraphe 3 : chiffres / fréquence / public concerné
+    \item Paragraphe 4 : témoignage ou exemple vécu
+    \item Paragraphe 5 (optionnel) : comment participer (bénévole, don, matériel)
+  \end{itemize}
+  \item Remplacer les photos génériques par des photos \textbf{spécifiques à chaque action}.
+  \item Faire valider les textes par le tuteur.
+\end{enumerate}
+
+---
+
+\subsection{Tâche B3 — Uniformiser les labels de catégorie}
+
+\textbf{Problème} : « Solidarité », « Éducation », « Quartier » / « Lien social » — termes différents selon les pages.
+
+\textbf{Action} : choisir \textbf{un seul libellé} par action et l'utiliser partout (liste, détail, accueil si possible sans toucher l'accueil).
+
+---
+
+\subsection{Tâche B4 — Ajouter le CTA « Devenir bénévole » sur les fiches détail}
+
+\textbf{Où} : \filepath{src/app/(public)/nos-actions/[slug]/page.tsx}
+
+\textbf{Action} : dans le bloc « Soutenir cette action », ajouter un bouton :
+\begin{itemize}
+  \item Texte : « Devenir bénévole »
+  \item Lien : \filepath{/devenir-benevole}
+  \item À côté du bouton « Faire un don » existant
+\end{itemize}
+
+---
+
+\subsection{Tâche B5 — Corriger les clés React dupliquées}
+
+\textbf{Problème} : dans la galerie photos des fiches détail, \texttt{key=\{photo\}} peut être dupliqué si la même image apparaît deux fois.
+
+\textbf{Action} : remplacer par \texttt{key=\{`\$\{photo\}-\$\{index\}`\}}.
+
+\newpage
+
+% ─────────────────────────────────────────────────────────────
+\section{Page 3 — Galerie (\filepath{/galerie})}
+
+\subsection{Tâche C1 — Ajouter de vraies images uniques (12 minimum)}
+
+\textbf{Problème} : tu as 12 entrées dans \texttt{galleryItems} mais seulement 9 fichiers dans \filepath{public/images/gallery/}. Les items 10, 11 et 12 réutilisent des images déjà présentes.
+
+\textbf{Action} :
+\begin{enumerate}
+  \item Obtenir 3 photos supplémentaires (ou plus) auprès de l'association.
+  \item Les nommer \filepath{10.jpg}, \filepath{11.jpg}, \filepath{12.jpg} dans \filepath{public/images/gallery/}.
+  \item Mettre à jour \texttt{galleryItems} dans \filepath{ramzi-pages.ts} avec les bons chemins.
+  \item Chaque entrée doit avoir un \textbf{titre} et une \textbf{catégorie} corrects.
+\end{enumerate}
+
+\textbf{Contrainte} : images optimisées, idéalement $<$ 300 Ko chacune.
+
+---
+
+\subsection{Tâche C2 — Compléter la lightbox (visionneuse)}
+
+\textbf{Où} : \filepath{src/app/(public)/galerie/GalleryClient.tsx}
+
+\textbf{État actuel} : clic → image agrandie + bouton fermer. C'est incomplet.
+
+\textbf{À ajouter} :
+
+\begin{enumerate}
+  \item \textbf{Touche Escape} pour fermer :
+  \begin{itemize}
+    \item \texttt{useEffect} qui écoute \texttt{keydown} quand \texttt{selected} n'est pas null.
+    \item Si \texttt{e.key === 'Escape'} → \texttt{setSelected(null)}.
+  \end{itemize}
+
+  \item \textbf{Navigation précédent / suivant} :
+  \begin{itemize}
+    \item Deux boutons (ou flèches clavier ← →) pour passer à l'image suivante dans \texttt{visibleItems}.
+    \item Calculer l'index de \texttt{selected} dans \texttt{visibleItems} pour savoir quelle image afficher.
+  \end{itemize}
+
+  \item \textbf{Bloquer le scroll de la page} quand la lightbox est ouverte :
+  \begin{itemize}
+    \item \texttt{document.body.style.overflow = 'hidden'} à l'ouverture.
+    \item Remettre \texttt{''} à la fermeture (dans le cleanup du \texttt{useEffect}).
+  \end{itemize}
+
+  \item \textbf{Accessibilité} :
+  \begin{itemize}
+    \item \texttt{aria-modal="true"} (déjà présent)
+    \item \texttt{aria-label="Visionneuse photo"} sur le conteneur
+    \item Focus automatique sur le bouton fermer à l'ouverture
+  \end{itemize}
+\end{enumerate}
+
+\textbf{Vérification} : ouvrir une photo → Escape ferme ; flèches naviguent ; la page ne scroll pas derrière.
+
+---
+
+\subsection{Tâche C3 — Corriger ou simplifier la grille}
+
+\textbf{Problème} : tu utilises \texttt{lg:row-span-2} pour un effet masonry, mais la grille CSS n'est pas configurée pour ça — les grandes tuiles ne s'affichent pas correctement.
+
+\textbf{Option A (simple)} : supprimer \texttt{row-span-2} et garder une grille uniforme 3 colonnes.
+
+\textbf{Option B (avancée)} : configurer la grille avec \texttt{grid-auto-rows} et \texttt{grid-flow-dense} pour un vrai masonry.
+
+\textbf{Recommandation} : Option A si tu manques de temps ; Option B si tu veux un rendu plus premium.
+
+---
+
+\subsection{Tâche C4 — Message quand un filtre est vide}
+
+\textbf{Action} : si \texttt{visibleItems.length === 0}, afficher :
+\begin{center}
+\textit{« Aucune photo dans cette catégorie pour le moment. »}
+\end{center}
+
+---
+
+\subsection{Tâche C5 — (Optionnel) Section vidéo}
+
+Si l'association fournit une URL YouTube, ajouter sous la grille une section « Revoir en vidéo » avec un embed \texttt{iframe}.
+
+\newpage
+
+% ─────────────────────────────────────────────────────────────
+\section{Page 4 — Faire un don (\filepath{/faire-un-don})}
+
+\subsection{Tâche D1 — Tester le parcours de donation complet}
+
+\textbf{Pourquoi} : tu as harmonisé le design, mais il faut prouver que le paiement fonctionne toujours.
+
+\textbf{Étapes de test} :
+\begin{enumerate}
+  \item Lancer \texttt{npm run dev} en local.
+  \item Aller sur \filepath{/faire-un-don}.
+  \item Choisir un montant (ex. 10 €), remplir nom + email.
+  \item Cliquer « Donner » → tu dois être redirigé vers Stripe Checkout.
+  \item (En mode test Stripe) finaliser ou annuler le paiement.
+  \item Si succès → vérifier la page \filepath{/faire-un-don/succes}.
+  \item Faire une capture d'écran de chaque étape pour ta PR.
+\end{enumerate}
+
+\textbf{Important} : ne modifie pas le code de \filepath{DonationForm.tsx} sauf demande du tuteur.
+
+---
+
+\subsection{Tâche D2 — Valider le texte réduction fiscale}
+
+\textbf{Problème} : le texte « réduction fiscale jusqu'à 66\% » doit être exact juridiquement.
+
+\textbf{Action} :
+\begin{enumerate}
+  \item Demander au tuteur si BZ Family est reconnue d'intérêt général.
+  \item Adapter le texte selon la réponse (oui/non, conditions).
+  \item Ne pas inventer de statut juridique.
+\end{enumerate}
+
+---
+
+\subsection{Tâche D3 — Petites améliorations UX (optionnel)}
+
+\begin{itemize}
+  \item Ajouter une ligne de réassurance : « Paiement sécurisé par Stripe. Nous ne stockons pas vos coordonnées bancaires. »
+  \item Vérifier que la page succès reste cohérente visuellement (déjà bien avancée).
+\end{itemize}
+
+\newpage
+
+% ─────────────────────────────────────────────────────────────
+\section{Page 5 — Politique de confidentialité}
+
+\subsection{Tâche E1 — Compléter le contenu RGPD}
+
+\textbf{Où} : \filepath{src/app/(public)/politique-confidentialite/page.tsx}
+
+\textbf{Sections à ajouter ou compléter} :
+
+\begin{enumerate}
+  \item \textbf{Responsable du traitement} — ajouter l'adresse postale complète de l'association (pas seulement l'email).
+
+  \item \textbf{Sous-traitants} — nouvelle section listant :
+  \begin{itemize}
+    \item \textbf{Vercel} — hébergement du site
+    \item \textbf{Supabase} — base de données
+    \item \textbf{Stripe} — paiement des dons
+    \item \textbf{Resend} — envoi d'emails
+  \end{itemize}
+  Préciser que ces services traitent des données uniquement pour le fonctionnement du site.
+
+  \item \textbf{Droit de réclamation} — ajouter :
+  \begin{itemize}
+    \item « Vous pouvez introduire une réclamation auprès de la CNIL : \url{https://www.cnil.fr} »
+  \end{itemize}
+
+  \item \textbf{Exercice des droits} — préciser la procédure :
+  \begin{itemize}
+    \item Envoyer un email à \texttt{contact@bzfamily.org}
+    \item Objet : « Exercice de mes droits RGPD »
+    \item Délai de réponse : 1 mois maximum
+  \end{itemize}
+
+  \item \textbf{Transferts hors UE} (si applicable) — mentionner que Vercel et Stripe peuvent traiter des données aux États-Unis avec garanties appropriées.
+\end{enumerate}
+
+\textbf{Important} : faire relire toute la page par le tuteur avant mise en prod.
+
+---
+
+\subsection{Tâche E2 — Simplifier le hero (page légale)}
+
+\textbf{Pourquoi} : une page juridique doit être sobre et lisible, pas spectaculaire.
+
+\textbf{Action} :
+\begin{itemize}
+  \item Garder un titre clair « Politique de confidentialité »
+  \item Réduire ou supprimer les animations lourdes (\texttt{SectionIntro} animé → titre simple + date de mise à jour)
+  \item Le corps du texte doit être facile à lire (police confortable, bon contraste)
+\end{itemize}
+
+---
+
+\subsection{Tâche E3 — Lien vers les mentions légales}
+
+Ajouter en bas de page un lien : « Voir aussi : Mentions légales » → \filepath{/mentions-legales} (page créée par Salah).
+
+\newpage
+
+% ─────────────────────────────────────────────────────────────
+\section{Dashboard admin — Vue d'ensemble}
+
+\subsection{Objectif global}
+
+L'association doit pouvoir \textbf{gérer depuis l'admin} tout ce que tu as mis en place côté public :
+\begin{itemize}
+  \item Voir et filtrer les \textbf{dons} reçus via Stripe
+  \item Créer / modifier / supprimer les \textbf{actions} affichées sur \texttt{/nos-actions}
+  \item Ajouter / supprimer des \textbf{photos} affichées sur \texttt{/galerie}
+  \item Avoir un \textbf{dashboard} avec les chiffres clés de ces modules
+\end{itemize}
+
+\subsection{Architecture à respecter}
+
+\begin{enumerate}
+  \item \textbf{Authentification obligatoire} : chaque route API admin doit vérifier \texttt{auth()} et le rôle \texttt{ADMIN} (comme dans \filepath{layout.tsx}).
+  \item \textbf{Server Actions ou API Routes} : créer \filepath{src/app/api/admin/...} pour les opérations d'écriture (POST, PATCH, DELETE).
+  \item \textbf{Validation Zod} : valider toutes les entrées (comme \filepath{api/volunteer/route.ts}).
+  \item \textbf{Prisma} : utiliser \filepath{src/lib/prisma.ts} — ne jamais exposer la BDD côté client.
+  \item \textbf{UI admin} : réutiliser les composants Shadcn existants (\texttt{Card}, \texttt{Button}, \texttt{Input}, \texttt{Badge}, \texttt{Table} si disponible).
+\end{enumerate}
+
+\subsection{Helper auth à créer (recommandé)}
+
+Créer \filepath{src/lib/admin-auth.ts} :
+
+\begin{lstlisting}
+import { auth } from "@/lib/auth";
+import { NextResponse } from "next/server";
+
+export async function requireAdmin() {
+  const session = await auth();
+  const role = (session?.user as { role?: string })?.role;
+  if (!session || role !== "ADMIN") {
+    return { error: NextResponse.json({ error: "Non autorise" }, { status: 401 }) };
+  }
+  return { session };
+}
+\end{lstlisting}
+
+Utiliser ce helper au début de chaque route \filepath{api/admin/*}.
+
+\newpage
+
+% ─────────────────────────────────────────────────────────────
+\section{Admin — Module Dons (\filepath{/admin/dons})}
+
+\textbf{État actuel} : liste simple en lecture seule (\filepath{dons/page.tsx}). Les dons arrivent en base via le webhook Stripe (\filepath{api/stripe/webhook/route.ts}) avec statut \texttt{COMPLETED}.
+
+\subsection{Tâche AD1 — Tableau de bord des dons (statistiques)}
+
+\textbf{Où} : \filepath{src/app/(admin)/admin/(panel)/dons/page.tsx}
+
+\textbf{À afficher en haut de page} :
+\begin{itemize}
+  \item Total des dons \textbf{complétés} (somme en €) — déjà calculé sur le dashboard, à reprendre ici
+  \item Nombre de dons ce mois-ci
+  \item Nombre de dons en attente (\texttt{PENDING}) ou échoués (\texttt{FAILED})
+  \item Don moyen
+\end{itemize}
+
+\textbf{Comment} : requêtes Prisma \texttt{aggregate}, \texttt{count} avec filtres \texttt{where: \{ status, createdAt \}}.
+
+\textbf{Vérification} : après un don test Stripe, les chiffres se mettent à jour.
+
+---
+
+\subsection{Tâche AD2 — Liste avancée avec filtres}
+
+\textbf{Fonctionnalités à ajouter} :
+
+\begin{enumerate}
+  \item \textbf{Filtre par statut} : Tous · COMPLETED · PENDING · FAILED · REFUNDED
+  \item \textbf{Recherche} par email ou nom du donateur (paramètre URL \texttt{?q=})
+  \item \textbf{Tri} : date (récent d'abord), montant croissant/décroissant
+  \item \textbf{Pagination} : 20 dons par page (\texttt{skip/take} Prisma)
+  \item \textbf{Colonnes} : Date · Nom · Email · Montant · Statut · ID Stripe
+\end{enumerate}
+
+\textbf{Implémentation} :
+\begin{itemize}
+  \item Page serveur avec \texttt{searchParams} (Next.js App Router)
+  \item Badges colorés par statut (vert = COMPLETED, orange = PENDING, rouge = FAILED)
+  \item Montants via \texttt{formatCurrency} de \filepath{lib/utils.ts} (montants stockés en centimes)
+\end{itemize}
+
+---
+
+\subsection{Tâche AD3 — Fiche détail d'un don}
+
+\textbf{Créer} : \filepath{src/app/(admin)/admin/(panel)/dons/[id]/page.tsx}
+
+\textbf{Contenu de la fiche} :
+\begin{itemize}
+  \item ID interne + \texttt{stripePaymentId}
+  \item Nom, email, montant, statut, date
+  \item Lien externe vers le paiement Stripe Dashboard (si \texttt{stripePaymentId} présent)
+  \item Bouton retour vers la liste
+\end{itemize}
+
+---
+
+\subsection{Tâche AD4 — Export CSV des dons}
+
+\textbf{Créer} : \filepath{src/app/api/admin/dons/export/route.ts} (GET, admin only)
+
+\textbf{Colonnes CSV} : date, nom, email, montant\_euros, statut, stripe\_id
+
+\textbf{UI} : bouton « Exporter CSV » sur \filepath{/admin/dons} qui télécharge le fichier.
+
+\textbf{Vérification} : ouvrir le CSV dans Excel — accents et dates corrects (UTF-8 BOM optionnel).
+
+---
+
+\subsection{Tâche AD5 — (Optionnel) Marquer un remboursement}
+
+Si le tuteur le demande : bouton pour passer un don en statut \texttt{REFUNDED} (PATCH API). Ne pas implémenter le remboursement Stripe réel — seulement le statut en base.
+
+\newpage
+
+% ─────────────────────────────────────────────────────────────
+\section{Admin — Module Actions (\filepath{/admin/actions})}
+
+\textbf{État actuel} : le modèle \texttt{Action} existe dans \filepath{prisma/schema.prisma} mais \textbf{aucune page admin}. Les actions publiques lisent \filepath{ramzi-pages.ts} (données statiques).
+
+\textbf{Objectif final} : l'association crée ses actions dans l'admin → elles s'affichent sur \texttt{/nos-actions} et \texttt{/nos-actions/[slug]}.
+
+\subsection{Tâche AA1 — Créer la page liste admin Actions}
+
+\textbf{Créer} : \filepath{src/app/(admin)/admin/(panel)/actions/page.tsx}
+
+\textbf{Contenu} :
+\begin{itemize}
+  \item Titre « Actions » + bouton « + Nouvelle action »
+  \item Tableau : Titre · Catégorie · Slug · Active · Date · Actions (Modifier / Supprimer)
+  \item Badge vert/gris selon \texttt{isActive}
+\end{itemize}
+
+\textbf{Ajouter au menu} : dans \filepath{layout.tsx}, nouvel item :
+\begin{lstlisting}
+{ href: "/admin/actions", label: "Actions", icon: Target }
+\end{lstlisting}
+(importer \texttt{Target} depuis lucide-react)
+
+---
+
+\subsection{Tâche AA2 — Formulaire création / édition}
+
+\textbf{Créer} :
+\begin{itemize}
+  \item \filepath{admin/(panel)/actions/nouveau/page.tsx}
+  \item \filepath{admin/(panel)/actions/[id]/page.tsx}
+\end{itemize}
+
+\textbf{Champs du formulaire} (correspondent au modèle Prisma) :
+
+\begin{tabularx}{\textwidth}{@{}lXl@{}}
+\toprule
+\textbf{Champ} & \textbf{Description} & \textbf{Validation} \\
+\midrule
+\texttt{title} & Titre de l'action & requis, min 3 car. \\
+\texttt{slug} & URL (\texttt{aide-alimentaire}) & requis, unique, auto depuis titre \\
+\texttt{summary} & Résumé court (liste) & requis \\
+\texttt{content} & Texte complet (détail) & requis, textarea \\
+\texttt{category} & Solidarité, Éducation… & requis \\
+\texttt{imageUrl} & Chemin ou URL image & optionnel \\
+\texttt{isActive} & Visible sur le site & checkbox, défaut true \\
+\bottomrule
+\end{tabularx}
+
+\textbf{Technique} :
+\begin{itemize}
+  \item React Hook Form + Zod (comme les formulaires publics)
+  \item Server Action ou POST/PATCH vers \filepath{api/admin/actions}
+  \item Générer le slug avec \texttt{slugify()} de \filepath{lib/utils.ts}
+\end{itemize}
+
+---
+
+\subsection{Tâche AA3 — API CRUD Actions}
+
+\textbf{Créer} :
+\begin{itemize}
+  \item \texttt{POST /api/admin/actions} — créer
+  \item \texttt{PATCH /api/admin/actions/[id]} — modifier
+  \item \texttt{DELETE /api/admin/actions/[id]} — supprimer (soft delete via \texttt{isActive: false} ou hard delete)
+\end{itemize}
+
+Chaque route : \texttt{requireAdmin()} + validation Zod + Prisma.
+
+---
+
+\subsection{Tâche AA4 — Connecter les pages publiques à la BDD}
+
+\textbf{Objectif} : remplacer \filepath{ramzi-pages.ts} → \texttt{actionDetails} par des données Prisma.
+
+\textbf{Fichiers à modifier} :
+\begin{itemize}
+  \item \filepath{src/app/(public)/nos-actions/page.tsx}
+  \item \filepath{src/app/(public)/nos-actions/[slug]/page.tsx}
+\end{itemize}
+
+\textbf{Comment} :
+\begin{enumerate}
+  \item \texttt{prisma.action.findMany(\{ where: \{ isActive: true \} \})} sur la liste
+  \item \texttt{prisma.action.findUnique(\{ where: \{ slug \} \})} sur le détail
+  \item Garder \filepath{ramzi-pages.ts} comme fallback si BDD vide (optionnel)
+  \item Créer un script ou seed : \texttt{npm run db:seed} pour insérer les 3 actions initiales
+\end{enumerate}
+
+\textbf{Vérification} : créer une action dans l'admin → elle apparaît sur \texttt{/nos-actions} sans redéployer de code.
+
+\newpage
+
+% ─────────────────────────────────────────────────────────────
+\section{Admin — Module Galerie (\filepath{/admin/galerie})}
+
+\textbf{État actuel} : modèle \texttt{GalleryMedia} en base, galerie publique lit \filepath{ramzi-pages.ts}.
+
+\subsection{Tâche AG1 — Page admin Galerie}
+
+\textbf{Créer} : \filepath{src/app/(admin)/admin/(panel)/galerie/page.tsx}
+
+\textbf{Contenu} :
+\begin{itemize}
+  \item Grille des médias en base (miniature + titre + catégorie)
+  \item Bouton « + Ajouter une photo »
+  \item Bouton supprimer sur chaque item (avec confirmation)
+  \item Filtre par catégorie : Événements · Actions · Bénévoles · Quartier
+\end{itemize}
+
+\textbf{Menu} : ajouter dans \filepath{layout.tsx} :
+\begin{lstlisting}
+{ href: "/admin/galerie", label: "Galerie", icon: Image }
+\end{lstlisting}
+
+---
+
+\subsection{Tâche AG2 — Formulaire ajout média}
+
+\textbf{Champs} (modèle \texttt{GalleryMedia}) :
+
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Champ} & \textbf{Description} \\
+\midrule
+\texttt{albumTitle} & Titre affiché (ex. « Fête de quartier ») \\
+\texttt{mediaUrl} & URL du fichier (ex. \texttt{/images/gallery/1.jpg}) \\
+\texttt{category} & Catégorie pour les filtres publics \\
+\texttt{type} & IMAGE ou VIDEO (enum Prisma) \\
+\bottomrule
+\end{tabularx}
+
+\textbf{Phase 1 (simple)} : l'admin saisit le chemin après avoir uploadé manuellement dans \filepath{public/images/gallery/}.
+
+\textbf{Phase 2 (bonus)} : upload direct via API (Vercel Blob, Supabase Storage ou formulaire multipart).
+
+---
+
+\subsection{Tâche AG3 — API CRUD Galerie}
+
+\textbf{Créer} :
+\begin{itemize}
+  \item \texttt{POST /api/admin/galerie}
+  \item \texttt{DELETE /api/admin/galerie/[id]}
+  \item \texttt{PATCH /api/admin/galerie/[id]} (modifier titre / catégorie)
+\end{itemize}
+
+---
+
+\subsection{Tâche AG4 — Connecter la galerie publique à la BDD}
+
+\textbf{Fichiers} :
+\begin{itemize}
+  \item \filepath{galerie/page.tsx} — fetch serveur Prisma, passer les items au client
+  \item \filepath{GalleryClient.tsx} — recevoir les props au lieu d'importer \filepath{ramzi-pages.ts}
+\end{itemize}
+
+\textbf{Vérification} : ajouter une photo dans l'admin → visible sur \texttt{/galerie} avec le bon filtre.
+
+\newpage
+
+% ─────────────────────────────────────────────────────────────
+\section{Admin — Dashboard (\filepath{/admin/dashboard})}
+
+\subsection{Tâche AH1 — Enrichir le dashboard}
+
+\textbf{Où} : \filepath{src/app/(admin)/admin/(panel)/dashboard/page.tsx}
+
+\textbf{Améliorations} :
+
+\begin{enumerate}
+  \item Cartes cliquables : clic sur « Dons » → \texttt{/admin/dons}, etc.
+  \item Bloc « Derniers dons » : 5 derniers dons complétés (tableau compact)
+  \item Bloc « Actions actives » : nombre + lien \texttt{/admin/actions}
+  \item Bloc « Photos galerie » : nombre total + lien \texttt{/admin/galerie}
+  \item Message d'alerte si BDD déconnectée (au lieu de silencieusement afficher 0)
+\end{enumerate}
+
+---
+
+\subsection{Tâche AH2 — Améliorer le layout admin}
+
+\textbf{Où} : \filepath{src/app/(admin)/admin/(panel)/layout.tsx}
+
+\begin{enumerate}
+  \item \textbf{Lien actif} : surligner l'item de menu correspondant à la page courante (\texttt{usePathname} → composant client \texttt{AdminNav})
+  \item \textbf{Menu mobile} : sidebar responsive (hamburger sur tablette/mobile)
+  \item \textbf{Nom utilisateur} : afficher l'email de la session en bas de sidebar
+  \item \textbf{Lien site public} : bouton « Voir le site » → \texttt{/}
+\end{enumerate}
+
+---
+
+\subsection{Tâche AH3 — Page login admin (cosmétique)}
+
+\textbf{Où} : \filepath{src/app/(admin)/admin/login/page.tsx}
+
+\begin{itemize}
+  \item Harmoniser avec la charte BZ Family (déjà partiellement fait avec Logo)
+  \item Message d'erreur plus explicite si BDD injoignable
+  \item Tester : \texttt{admin@bzfamily.org} / mot de passe défini après seed
+\end{itemize}
+
+\newpage
+
+% ─────────────────────────────────────────────────────────────
+\section{Admin — Sécurité et tests}
+
+\subsection{Tâche AS1 — Sécuriser toutes les routes admin}
+
+\begin{itemize}
+  \checkitem Chaque \filepath{api/admin/*} vérifie le rôle ADMIN
+  \checkitem Retourner 401 si non connecté, 403 si pas admin
+  \checkitem Ne jamais faire confiance aux données client sans Zod
+  \checkitem Pas de secrets dans le code ou les commits
+\end{itemize}
+
+\subsection{Tâche AS2 — Scénarios de test admin}
+
+Tester manuellement chaque scénario :
+
+\begin{enumerate}
+  \item Se connecter sur \texttt{/admin/login}
+  \item Accéder à \texttt{/admin/dons} sans être connecté → redirection login
+  \item Faire un don test → apparaît dans \texttt{/admin/dons} avec statut COMPLETED
+  \item Créer une action → visible sur \texttt{/nos-actions}
+  \item Modifier une action → changement visible sur le détail public
+  \item Désactiver une action (\texttt{isActive: false}) → disparaît du site public
+  \item Ajouter une photo galerie → visible sur \texttt{/galerie}
+  \item Supprimer une photo → disparaît du site public
+  \item Exporter CSV des dons → fichier téléchargé
+\end{enumerate}
+
+\subsection{Tâche AS3 — Seed initial (données de démo)}
+
+\textbf{Où} : \filepath{prisma/seed.ts}
+
+Ajouter le seed des 3 actions et quelques photos galerie pour que l'admin ne soit pas vide au premier lancement :
+
+\begin{lstlisting}
+await prisma.action.createMany({ data: [...] });
+await prisma.galleryMedia.createMany({ data: [...] });
+\end{lstlisting}
+
+Commande : \texttt{npm run db:seed}
+
+\newpage
+
+% ─────────────────────────────────────────────────────────────
+\section{Tâches finales avant livraison}
+
+\subsection{Tâche F1 — Build et tests}
+
+\begin{enumerate}
+  \item \texttt{npm run build} → 0 erreur
+  \item Tester chaque page sur mobile (375px) et desktop (1280px)
+  \item Vérifier tous les liens internes (CTA, retour, navigation)
+\end{enumerate}
+
+\subsection{Tâche F2 — Pull Request}
+
+Ta PR doit contenir :
+\begin{itemize}
+  \item Titre clair : « Finalisation Ramzi — pages publiques + admin (dons, actions, galerie) »
+  \item Description : liste des pages + modules admin + contenus en attente
+  \item \textbf{Minimum 16 screenshots} : 2 par page publique (5) + 2 par module admin (3)
+  \item Checklist cochée (section suivante)
+\end{itemize}
+
+\subsection{Checklist finale à cocher}
+
+\subsubsection{À propos}
+\begin{itemize}
+  \checkitem Section chiffres clés ajoutée
+  \checkitem Bureau avec vrais noms (ou placeholders explicites validés)
+  \checkitem 2 images différentes
+  \checkitem Date de fondation cohérente
+  \checkitem Mobile OK
+\end{itemize}
+
+\subsubsection{Nos actions}
+\begin{itemize}
+  \checkitem Design rapproché de la landing
+  \checkitem 3 fiches : 4–5 paragraphes + photos réelles
+  \checkitem Labels uniformisés
+  \checkitem CTA bénévole + don sur les détails
+  \checkitem BOM supprimé dans \filepath{[slug]/page.tsx}
+\end{itemize}
+
+\subsubsection{Galerie}
+\begin{itemize}
+  \checkitem 12 images uniques
+  \checkitem Lightbox : Escape + prev/next + scroll bloqué
+  \checkitem Grille corrigée
+  \checkitem Message filtre vide
+\end{itemize}
+
+\subsubsection{Faire un don}
+\begin{itemize}
+  \checkitem Parcours Stripe testé (captures)
+  \checkitem Texte fiscal validé tuteur
+  \checkitem Formulaire non modifié / fonctionnel
+\end{itemize}
+
+\subsubsection{Politique de confidentialité}
+\begin{itemize}
+  \checkitem Contenu RGPD complet
+  \checkitem Sous-traitants listés
+  \checkitem CNIL mentionnée
+  \checkitem Relu par le tuteur
+  \checkitem Hero sobre
+\end{itemize}
+
+\subsubsection{Admin — Dons}
+\begin{itemize}
+  \checkitem Statistiques en haut de page
+  \checkitem Filtres statut + recherche + pagination
+  \checkitem Fiche détail don
+  \checkitem Export CSV
+\end{itemize}
+
+\subsubsection{Admin — Actions}
+\begin{itemize}
+  \checkitem Page liste + menu sidebar
+  \checkitem CRUD complet (créer, modifier, supprimer/désactiver)
+  \checkitem API sécurisées
+  \checkitem Pages publiques connectées à Prisma
+  \checkitem Seed des 3 actions initiales
+\end{itemize}
+
+\subsubsection{Admin — Galerie}
+\begin{itemize}
+  \checkitem Page liste + menu sidebar
+  \checkitem Ajouter / supprimer / modifier médias
+  \checkitem API sécurisées
+  \checkitem Galerie publique connectée à Prisma
+\end{itemize}
+
+\subsubsection{Admin — Dashboard \& layout}
+\begin{itemize}
+  \checkitem Dashboard enrichi (liens, derniers dons)
+  \checkitem Menu actif + responsive mobile
+  \checkitem Tous les scénarios de test passés
+\end{itemize}
+
+\subsubsection{Process}
+\begin{itemize}
+  \checkitem Aucune modification hors périmètre (accueil, pages Salah)
+  \checkitem Routes admin sécurisées (401/403)
+  \checkitem PR avec screenshots soumise
+\end{itemize}
+
+\vfill
+\begin{center}
+\small\textcolor{bzgray}{BZ Family — Feuille de route Ramzi — Document de travail}
+\end{center}
+
+\end{document}

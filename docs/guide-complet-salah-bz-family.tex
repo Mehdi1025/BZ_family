@@ -1,0 +1,462 @@
+% !TEX program = pdflatex
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage[margin=2cm]{geometry}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{listings}
+
+\definecolor{bzblue}{HTML}{1E40AF}
+\definecolor{bzaccent}{HTML}{F59E0B}
+\definecolor{bzgreen}{HTML}{059669}
+\definecolor{bzred}{HTML}{DC2626}
+\definecolor{bzgray}{HTML}{6B7280}
+\definecolor{codebg}{HTML}{F3F4F6}
+
+\newtcolorbox{okbox}[1][]{colback=bzgreen!8,colframe=bzgreen!60,fonttitle=\bfseries,title=#1}
+\newtcolorbox{warnbox}[1][]{colback=bzaccent!8,colframe=bzaccent!70,fonttitle=\bfseries,title=#1}
+\newtcolorbox{interdit}{colback=bzred!5,colframe=bzred!50,title=\textbf{Hors périmètre — ne pas toucher}}
+
+\hypersetup{colorlinks=true,linkcolor=bzblue,urlcolor=bzblue}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{bzgray}{Guide complet — Salah}}
+\fancyhead[R]{\small\textcolor{bzgray}{\thepage}}
+
+\titleformat{\section}{\Large\bfseries\color{bzblue}}{}{0em}{}[\titlerule]
+\titleformat{\subsection}{\large\bfseries\color{bzblue!85}}{}{0em}{}
+
+\newcommand{\filepath}[1]{\texttt{#1}}
+\newcommand{\done}{\textcolor{bzgreen}{\textbf{Fait}}}
+\newcommand{\partial}{\textcolor{bzaccent}{\textbf{Partiel}}}
+\newcommand{\checkitem}[1]{\item[$\square$] #1}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+\vspace*{1.5cm}
+{\Huge\bfseries\color{bzblue} BZ Family}\\[0.4cm]
+{\LARGE Guide complet de mission}\\[0.3cm]
+{\Large Salah}\\[1.2cm]
+
+\begin{tcolorbox}[colback=white,colframe=bzblue,width=0.9\textwidth]
+\textbf{Périmètre} : 6 pages publiques + 5 modules admin\\
+\textbf{Branche Git} : \texttt{feature/salah-pages-v2}\\
+\textbf{Repo} : \url{https://github.com/Mehdi1025/BZ_family}\\
+\textbf{Prod} : \url{https://bz-family-ten.vercel.app}\\
+\textbf{Admin} : \url{https://bz-family-ten.vercel.app/admin/login}
+\end{tcolorbox}
+
+\vfill
+{\small Document stagiaire — mise à jour août 2026}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ═══════════════════════════════════════════════════════════════
+\section{Introduction}
+
+Tu es responsable de la partie \textbf{communication \& engagement} du site BZ Family :
+\begin{itemize}
+  \item Pages publiques : Événements, Actualités, Partenaires, Contact, Devenir bénévole, Mentions légales
+  \item Back-office : Événements, Actualités, Bénévoles, Partenaires, Messages contact
+  \item Bonus coordonné avec le tuteur : sections accueil (actualités / événements) branchées sur Prisma
+\end{itemize}
+
+\begin{interdit}
+\begin{itemize}
+  \item Page d'accueil complète — seulement les composants \filepath{LatestNews} et \filepath{UpcomingEvents} si le tuteur l'autorise
+  \item Pages Ramzi : à propos, nos-actions, galerie, faire-un-don, politique confidentialité
+  \item Admin Ramzi : dons, actions, galerie
+  \item Logique Stripe et \filepath{DonationForm}
+\end{itemize}
+\end{interdit}
+
+\subsection{Installation}
+
+\begin{lstlisting}
+git clone https://github.com/Mehdi1025/BZ_family.git
+cd BZ_family
+git checkout -b feature/salah-pages-v2
+npm install
+npm run db:push && npm run db:seed
+npm run dev
+\end{lstlisting}
+
+\subsection{Règles de livraison}
+
+\begin{enumerate}
+  \item Branche \texttt{feature/salah-pages-v2}, PR obligatoire
+  \item \texttt{npm run build} sans erreur
+  \item 2 screenshots par page (mobile + desktop)
+  \item Zéro Lorem ipsum en production
+\end{enumerate}
+
+\newpage
+% ═══════════════════════════════════════════════════════════════
+\section{Bilan : ce qui est déjà fait}
+
+\begin{okbox}[Pages publiques — livrées en v1/v2]
+\begin{itemize}
+  \item \filepath{/evenements} — connecté Prisma, filtres à venir/passés
+  \item \filepath{/evenements/[slug]} — détail Prisma + formulaire inscription + contenu éditorial enrichi
+  \item \filepath{/actualites} — design premium, article à la une, filtres catégories — \textbf{données mock}
+  \item \filepath{/actualites/[slug]} — articles détaillés — \textbf{données mock}
+  \item \filepath{/partenaires} — design premium, logos dans \filepath{public/images/partners/} — \textbf{données mock}
+  \item \filepath{/contact} — formulaire, FAQ, horaires, réseaux — API contact en BDD
+  \item \filepath{/devenir-benevole} — design refait, \texttt{VolunteerForm} fonctionnel
+  \item \filepath{/mentions-legales} — page créée, contenu à compléter
+\end{itemize}
+\end{okbox}
+
+\begin{okbox}[API existantes]
+\begin{itemize}
+  \item \filepath{POST /api/register-event} — inscription événement + email Resend
+  \item \filepath{POST /api/volunteer} — candidature bénévole + email admin
+  \item \filepath{POST /api/contact} — message sauvegardé en \texttt{ContactMessage}
+\end{itemize}
+\end{okbox}
+
+\begin{warnbox}[Problème critique]
+\textbf{Actualités et partenaires} : belles pages mais lisent \filepath{mock.ts}. Les modèles Prisma \texttt{Article} et \texttt{Partner} existent sans admin ni connexion public. Priorité n°1 et n°2.
+\end{warnbox}
+
+\begin{warnbox}[Admin en lecture seule]
+Les pages \filepath{/admin/evenements}, \filepath{/admin/actualites}, \filepath{/admin/benevoles} affichent des listes sans pouvoir créer, modifier ou changer les statuts. \textbf{Messages contact} et \textbf{partenaires} : aucune page admin.
+\end{warnbox}
+
+\newpage
+% ═══════════════════════════════════════════════════════════════
+\section{PARTIE A — Pages publiques}
+
+\subsection{S1 — Événements (\filepath{/evenements})}
+
+\textbf{État} : \partial{} Public OK, contenu détail partiellement hardcodé.
+
+\textbf{Fichiers} :
+\begin{itemize}
+  \item \filepath{src/app/(public)/evenements/page.tsx}
+  \item \filepath{src/app/(public)/evenements/[slug]/page.tsx}
+\end{itemize}
+
+\subsubsection{Tâches restantes}
+
+\checkitem \textbf{Déplacer le contenu éditorial} (\texttt{eventEditorialDetails}) vers la BDD — champs \texttt{description} enrichie ou JSON dans \texttt{Event}, ou table séparée
+
+\checkitem \textbf{Carte Google Maps} embed sur chaque détail (adresse \texttt{siteConfig.address} ou \texttt{event.location})
+
+\checkitem \textbf{État vide} : message si aucun événement à venir + lien contact
+
+\checkitem Vérifier que \texttt{EventRegisterForm} fonctionne avec un événement créé via admin (après S5)
+
+\checkitem Supprimer toute dépendance aux slugs mock fixes (\texttt{atelier-cuisine-solidaire}, etc.) une fois seed/admin en place
+
+\textbf{Validation} : événement créé en admin → visible public → inscription OK → email confirmation (si Resend configuré).
+
+---
+
+\subsection{S2 — Actualités (\filepath{/actualites}) — PRIORITÉ}
+
+\textbf{État} : \partial{} Design OK, \textbf{mock.ts} uniquement.
+
+\textbf{Fichiers} :
+\begin{itemize}
+  \item \filepath{actualites/page.tsx}
+  \item \filepath{actualites/[slug]/page.tsx}
+  \item \filepath{components/home/LatestNews.tsx} (accueil — avec accord tuteur)
+\end{itemize}
+
+\subsubsection{Tâche S2.1 — Connecter à Prisma}
+
+\begin{enumerate}
+  \item Liste : \texttt{prisma.article.findMany(\{ where: \{ publishedAt: \{ not: null \} \}, orderBy: \{ publishedAt: 'desc' \} \})}
+  \item Détail : \texttt{prisma.article.findUnique(\{ where: \{ slug \} \})}
+  \item Article à la une = premier article publié
+  \item Filtres catégories depuis les valeurs en base
+  \item \texttt{generateMetadata} + OpenGraph depuis l'article
+\end{enumerate}
+
+\subsubsection{Tâche S2.2 — Contenu}
+
+\checkitem 4 à 6 paragraphes par article (champ \texttt{content} en base)
+
+\checkitem Zéro Lorem ipsum
+
+\checkitem Bloc « Articles similaires » (même catégorie, 2–3 cartes)
+
+\checkitem Partage social (optionnel) : liens Facebook / LinkedIn
+
+\subsubsection{Tâche S2.3 — Accueil (optionnel)}
+
+Modifier \filepath{LatestNews.tsx} pour lire Prisma (server component wrapper ou fetch dans page accueil).
+
+\textbf{Validation} : article créé en admin → visible \filepath{/actualites} + détail.
+
+---
+
+\subsection{S3 — Partenaires (\filepath{/partenaires}) — PRIORITÉ}
+
+\textbf{État} : \partial{} Design OK, mock + logos fichiers présents.
+
+\textbf{Fichiers} :
+\begin{itemize}
+  \item \filepath{partenaires/page.tsx}
+  \item \filepath{components/home/Partners.tsx} (accueil)
+  \item \filepath{public/images/partners/}
+\end{itemize}
+
+\checkitem Connecter à \texttt{prisma.partner.findMany()}
+
+\checkitem Afficher vrais logos (\texttt{logoUrl}) avec \texttt{next/image}
+
+\checkitem Liens externes \texttt{websiteUrl} + \texttt{target="\_blank"}
+
+\checkitem Niveaux partenariat via enum \texttt{PartnerType} : INSTITUTIONAL, CORPORATE, COMMUNITY, MEDIA
+
+\checkitem CTA « Devenir partenaire » → \filepath{/contact?subject=partenariat} (paramètre sujet formulaire)
+
+\checkitem Seed 6 partenaires initiaux avec chemins logos existants
+
+---
+
+\subsection{S4 — Contact (\filepath{/contact})}
+
+\textbf{État} : \partial{} Page OK, API sauvegarde BDD, pas d'email admin.
+
+\textbf{Fichiers} : \filepath{contact/page.tsx}, \filepath{components/forms/ContactForm.tsx}, \filepath{api/contact/route.ts}, \filepath{lib/resend.ts}
+
+\checkitem \textbf{Email notification admin} — dans \filepath{api/contact/route.ts}, après \texttt{create}, appeler nouvelle fonction \texttt{sendContactNotificationEmail} dans Resend (vers \texttt{ADMIN\_EMAIL})
+
+\checkitem Paramètre \texttt{defaultSubject} pour lien depuis partenaires — \done{} partiellement
+
+\checkitem Vérifier carte Maps embed si pas déjà fait
+
+\checkitem Tester envoi formulaire → message en BDD + email reçu
+
+---
+
+\subsection{S5 — Devenir bénévole (\filepath{/devenir-benevole})}
+
+\textbf{État} : \done{} Design refait.
+
+\checkitem Tester \texttt{VolunteerForm} → candidature en BDD + email
+
+\checkitem Vérifier accents / encodage textes (certains sans accents)
+
+\checkitem FAQ 4 questions complètes et relues
+
+\checkitem \textbf{Ne pas modifier} la logique \filepath{api/volunteer/route.ts} sauf bug
+
+---
+
+\subsection{S6 — Mentions légales (\filepath{/mentions-legales})}
+
+\textbf{État} : \partial{} Page existe, placeholders.
+
+\textbf{Fichier} : \filepath{src/app/(public)/mentions-legales/page.tsx}
+
+\checkitem RNA / SIREN / SIRET (demander au tuteur)
+
+\checkitem Siège social : adresse complète (\texttt{siteConfig.address})
+
+\checkitem Directeur de publication
+
+\checkitem Hébergeur : \textbf{Vercel Inc.}, 440 N Barranca Ave \#4133, Covina, CA 91723, USA
+
+\checkitem Contact : email + téléphone
+
+\checkitem Lien vers \filepath{/politique-confidentialite}
+
+\checkitem Hero sobre, contenu relu par le tuteur
+
+\newpage
+% ═══════════════════════════════════════════════════════════════
+\section{PARTIE B — Dashboard admin (ton périmètre)}
+
+\subsection{B1 — Événements (\filepath{/admin/evenements}) — CRUD complet}
+
+\textbf{État} : liste lecture seule.
+
+\textbf{Créer / compléter} :
+\begin{itemize}
+  \item \filepath{admin/(panel)/evenements/page.tsx} — liste + bouton « Nouvel événement »
+  \item \filepath{admin/(panel)/evenements/nouveau/page.tsx}
+  \item \filepath{admin/(panel)/evenements/[id]/page.tsx} — édition
+  \item \filepath{admin/(panel)/evenements/[id]/inscriptions/page.tsx} — liste inscrits
+\end{itemize}
+
+\subsubsection{Champs formulaire (modèle \texttt{Event})}
+
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Champ} & \textbf{Description} \\
+\midrule
+\texttt{title}, \texttt{slug} & Titre + URL \\
+\texttt{description} & Texte long (HTML ou markdown simple) \\
+\texttt{date}, \texttt{time} & Date/heure \\
+\texttt{location} & Lieu \\
+\texttt{capacity} & Places max \\
+\texttt{imageUrl} & Image optionnelle \\
+\bottomrule
+\end{tabularx}
+
+\subsubsection{Server Actions ou API}
+
+\checkitem POST créer, PATCH modifier, DELETE supprimer
+
+\checkitem \texttt{requireAdminSession()} sur chaque action
+
+\checkitem Page inscriptions : lire \texttt{Registration} liées, export CSV optionnel
+
+\checkitem Seed 3 événements démo dans \filepath{prisma/seed.ts}
+
+---
+
+\subsection{B2 — Actualités (\filepath{/admin/actualites}) — CRUD complet}
+
+\textbf{État} : liste lecture seule.
+
+\textbf{Créer} :
+\begin{itemize}
+  \item Formulaire création / édition
+  \item Champs : \texttt{title}, \texttt{slug}, \texttt{excerpt}, \texttt{content}, \texttt{category}, \texttt{imageUrl}, \texttt{publishedAt} (null = brouillon), \texttt{seoTitle}, \texttt{seoDesc}
+  \item Bouton « Publier » vs « Brouillon »
+  \item Liste avec badge brouillon / publié
+\end{itemize}
+
+\textbf{Validation} : brouillon invisible sur le site ; publié visible sur \filepath{/actualites}.
+
+---
+
+\subsection{B3 — Bénévoles (\filepath{/admin/benevoles})}
+
+\textbf{État} : liste lecture seule.
+
+\checkitem \textbf{Changer le statut} : PENDING → REVIEWED → ACCEPTED / REJECTED
+
+\checkitem Server Action \texttt{updateVolunteerStatus(id, status)}
+
+\checkitem Fiche détail : afficher \texttt{skills} et \texttt{motivation} complets (pas \texttt{line-clamp-2})
+
+\checkitem Filtre par statut
+
+\checkitem (Optionnel) Email automatique au candidat quand ACCEPTED
+
+---
+
+\subsection{B4 — Partenaires (\filepath{/admin/partenaires}) — NOUVEAU}
+
+\textbf{État} : n'existe pas.
+
+\checkitem Créer \filepath{admin/(panel)/partenaires/page.tsx}
+
+\checkitem Ajouter au menu \filepath{layout.tsx} : icône \texttt{Handshake}, label « Partenaires »
+
+\checkitem CRUD : \texttt{name}, \texttt{logoUrl}, \texttt{description}, \texttt{websiteUrl}, \texttt{type}
+
+\checkitem Aperçu logo dans la liste admin
+
+\checkitem Connecter \filepath{/partenaires} public (voir S3)
+
+---
+
+\subsection{B5 — Messages contact (\filepath{/admin/contact}) — NOUVEAU}
+
+\textbf{État} : modèle \texttt{ContactMessage} en BDD, pas d'interface.
+
+\checkitem Créer \filepath{admin/(panel)/contact/page.tsx}
+
+\checkitem Liste : nom, email, sujet, date, statut NEW/READ
+
+\checkitem Fiche détail message complet
+
+\checkitem Bouton « Marquer comme lu »
+
+\checkitem Badge compteur « messages non lus » sur le dashboard
+
+\checkitem Ajouter lien menu sidebar « Messages »
+
+\newpage
+% ═══════════════════════════════════════════════════════════════
+\section{PARTIE C — Seed \& données initiales}
+
+\textbf{Fichier} : \filepath{prisma/seed.ts}
+
+Ajouter (en plus de l'admin existant) :
+
+\begin{lstlisting}
+// 3 evenements
+await prisma.event.createMany({ data: [...], skipDuplicates: true });
+
+// 3 articles publies
+await prisma.article.createMany({ data: [...], skipDuplicates: true });
+
+// 6 partenaires avec logoUrl vers /images/partners/...
+await prisma.partner.createMany({ data: [...], skipDuplicates: true });
+\end{lstlisting}
+
+Commande : \texttt{npm run db:seed}
+
+\textbf{Important} : coordonner avec Ramzi pour ne pas écraser le seed admin.
+
+\newpage
+% ═══════════════════════════════════════════════════════════════
+\section{PARTIE D — Planning (4 semaines)}
+
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Semaine} & \textbf{Salah} \\
+\midrule
+S1 & S2 actualités → Prisma + B2 admin actualités CRUD \\
+S2 & S3 partenaires + B4 admin partenaires + seed \\
+S3 & B1 admin événements CRUD + inscriptions + S1 maps \\
+S4 & B3 bénévoles + B5 contact + S4 email + S6 légal + PR \\
+\bottomrule
+\end{tabularx}
+
+\section{Checklist finale PR}
+
+\subsection{Pages publiques}
+\begin{itemize}
+  \checkitem /evenements + détails depuis BDD, maps, inscriptions OK
+  \checkitem /actualites + détails depuis BDD, zéro mock
+  \checkitem /partenaires depuis BDD avec logos
+  \checkitem /contact : formulaire + email admin
+  \checkitem /devenir-benevole testé
+  \checkitem /mentions-legales complètes et validées
+\end{itemize}
+
+\subsection{Admin}
+\begin{itemize}
+  \checkitem CRUD événements + vue inscriptions
+  \checkitem CRUD actualités (brouillon/publié)
+  \checkitem Gestion statuts bénévoles
+  \checkitem CRUD partenaires
+  \checkitem Liste + détail messages contact
+\end{itemize}
+
+\subsection{Livraison}
+\begin{itemize}
+  \checkitem \texttt{npm run build} OK
+  \checkitem 18+ screenshots (6 pages × 2 + admin)
+  \checkitem Seed documenté
+  \checkitem Aucun fichier hors périmètre
+\end{itemize}
+
+\vfill
+\begin{center}\small\textcolor{bzgray}{BZ Family — Guide Salah — Usage interne}\end{center}
+
+\end{document}

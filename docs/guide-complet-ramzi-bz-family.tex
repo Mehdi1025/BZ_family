@@ -1,0 +1,394 @@
+% !TEX program = pdflatex
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage[margin=2cm]{geometry}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{listings}
+
+\definecolor{bzblue}{HTML}{1E40AF}
+\definecolor{bzaccent}{HTML}{F59E0B}
+\definecolor{bzgreen}{HTML}{059669}
+\definecolor{bzred}{HTML}{DC2626}
+\definecolor{bzgray}{HTML}{6B7280}
+\definecolor{codebg}{HTML}{F3F4F6}
+
+\newtcolorbox{okbox}[1][]{colback=bzgreen!8,colframe=bzgreen!60,fonttitle=\bfseries,title=#1}
+\newtcolorbox{warnbox}[1][]{colback=bzaccent!8,colframe=bzaccent!70,fonttitle=\bfseries,title=#1}
+\newtcolorbox{interdit}{colback=bzred!5,colframe=bzred!50,title=\textbf{Hors périmètre — ne pas toucher}}
+
+\hypersetup{colorlinks=true,linkcolor=bzblue,urlcolor=bzblue}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{bzgray}{Guide complet — Ramzi}}
+\fancyhead[R]{\small\textcolor{bzgray}{\thepage}}
+
+\titleformat{\section}{\Large\bfseries\color{bzblue}}{}{0em}{}[\titlerule]
+\titleformat{\subsection}{\large\bfseries\color{bzblue!85}}{}{0em}{}
+
+\newcommand{\filepath}[1]{\texttt{#1}}
+\newcommand{\done}{\textcolor{bzgreen}{\textbf{Fait}}}
+\newcommand{\todo}{\textcolor{bzred}{\textbf{À faire}}}
+\newcommand{\partial}{\textcolor{bzaccent}{\textbf{Partiel}}}
+\newcommand{\checkitem}[1]{\item[$\square$] #1}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+\vspace*{1.5cm}
+{\Huge\bfseries\color{bzblue} BZ Family}\\[0.4cm]
+{\LARGE Guide complet de mission}\\[0.3cm]
+{\Large Ramzi — KHELIL Mohamed}\\[1.2cm]
+
+\begin{tcolorbox}[colback=white,colframe=bzblue,width=0.9\textwidth]
+\textbf{Périmètre} : 5 pages publiques + 3 modules admin\\
+\textbf{Branche Git} : \texttt{feature/ramzi-pages-v2}\\
+\textbf{Repo} : \url{https://github.com/Mehdi1025/BZ_family}\\
+\textbf{Prod} : \url{https://bz-family-ten.vercel.app}\\
+\textbf{Admin} : \url{https://bz-family-ten.vercel.app/admin/login}
+\end{tcolorbox}
+
+\vfill
+{\small Document stagiaire — mise à jour août 2026}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ═══════════════════════════════════════════════════════════════
+\section{Introduction}
+
+Tu es responsable de la partie \textbf{identité \& actions} du site BZ Family :
+\begin{itemize}
+  \item Pages publiques : À propos, Nos actions, Galerie, Faire un don, Politique de confidentialité
+  \item Back-office : Dons, Actions, Galerie (+ améliorations dashboard)
+\end{itemize}
+
+Chaque tâche ci-dessous indique : \textbf{état actuel}, \textbf{objectif}, \textbf{fichiers}, \textbf{étapes}, \textbf{validation}.
+
+\begin{interdit}
+\begin{itemize}
+  \item Page d'accueil \filepath{src/app/(public)/page.tsx}
+  \item Pages de Salah : contact, événements, actualités, partenaires, bénévole, mentions légales
+  \item Admin Salah : événements, actualités, bénévoles, partenaires, messages contact
+  \item Logique interne \filepath{DonationForm.tsx} et \filepath{api/stripe/checkout}
+\end{itemize}
+\end{interdit}
+
+\subsection{Installation}
+
+\begin{lstlisting}
+git clone https://github.com/Mehdi1025/BZ_family.git
+cd BZ_family
+git checkout -b feature/ramzi-pages-v2
+npm install
+cp .env.example .env   # demander les valeurs au tuteur
+npm run db:push
+npm run db:seed
+npm run dev
+\end{lstlisting}
+
+\subsection{Règles de livraison}
+
+\begin{enumerate}
+  \item Pull Request obligatoire — jamais de push direct sur \texttt{main}
+  \item \texttt{npm run build} sans erreur avant chaque PR
+  \item 2 screenshots par page (mobile 375px + desktop 1280px)
+  \item Ne jamais committer \filepath{.env}
+\end{enumerate}
+
+\newpage
+% ═══════════════════════════════════════════════════════════════
+\section{Bilan : ce qui est déjà fait}
+
+\begin{okbox}[Pages publiques — livrées en v1]
+\begin{itemize}
+  \item \filepath{/a-propos} — hero, timeline, mission, valeurs, bureau placeholder, CTA
+  \item \filepath{/nos-actions} + 3 détails — design premium, données \filepath{ramzi-pages.ts}
+  \item \filepath{/galerie} — connectée Prisma + fallback, filtres, lightbox basique
+  \item \filepath{/faire-un-don} + succès — design harmonisé, Stripe intact
+  \item \filepath{/politique-confidentialite} — page créée, 7 sections RGPD
+\end{itemize}
+\end{okbox}
+
+\begin{okbox}[Admin — déjà en place]
+\begin{itemize}
+  \item \filepath{/admin/dons} — stats, recherche, filtres, export CSV, fiche détail
+  \item \filepath{/admin/actions} — créer, activer/désactiver, supprimer
+  \item \filepath{/admin/galerie} — ajouter, supprimer, import démo
+  \item \filepath{/admin/dashboard} — 6 indicateurs + accès rapides
+\end{itemize}
+\end{okbox}
+
+\begin{warnbox}[Problème critique à corriger en priorité]
+\textbf{Les actions créées dans l'admin ne s'affichent PAS sur \filepath{/nos-actions}} : le site public lit encore \filepath{ramzi-pages.ts} au lieu de Prisma. C'est ta tâche n°1.
+\end{warnbox}
+
+\newpage
+% ═══════════════════════════════════════════════════════════════
+\section{PARTIE A — Pages publiques}
+
+\subsection{A1 — À propos (\filepath{/a-propos})}
+
+\textbf{État} : \partial{} Design OK, contenu placeholder.
+
+\textbf{Fichier} : \filepath{src/app/(public)/a-propos/page.tsx}, \filepath{src/lib/data/ramzi-pages.ts}
+
+\subsubsection{Tâches}
+
+\checkitem \textbf{Section chiffres clés} — importer \texttt{stats} de \filepath{mock.ts}, grille 4 colonnes avec \texttt{FadeUp} (inspirer \filepath{components/home/Stats.tsx})
+
+\checkitem \textbf{Bureau réel} — remplacer \texttt{teamPlaceholders} par un tableau \texttt{aboutTeam} dans \filepath{ramzi-pages.ts} : nom, rôle, photo ou initiales
+
+\checkitem \textbf{2 images distinctes} — hero = \filepath{about.jpg}, mission = nouvelle photo (\filepath{about-team.jpg})
+
+\checkitem \textbf{Dates cohérentes} — harmoniser 2018/2019 sur timeline, Footer et textes (demander au tuteur)
+
+\checkitem \textbf{Test mobile} — timeline lisible à 375px
+
+\textbf{Validation} : page présentable avec vrais noms ou mention « en cours de validation » explicite.
+
+---
+
+\subsection{A2 — Nos actions (\filepath{/nos-actions}) — PRIORITÉ}
+
+\textbf{État} : \partial{} Design OK, données statiques.
+
+\textbf{Fichiers} :
+\begin{itemize}
+  \item \filepath{src/app/(public)/nos-actions/page.tsx}
+  \item \filepath{src/app/(public)/nos-actions/[slug]/page.tsx}
+  \item \filepath{prisma/seed.ts} (seed actions)
+\end{itemize}
+
+\subsubsection{Tâche A2.1 — Connecter le public à Prisma}
+
+\begin{enumerate}
+  \item Liste : \texttt{prisma.action.findMany(\{ where: \{ isActive: true \}, orderBy: \{ createdAt: 'asc' \} \})}
+  \item Détail : \texttt{prisma.action.findUnique(\{ where: \{ slug \} \})}
+  \item Si BDD vide → fallback \filepath{ramzi-pages.ts} (optionnel)
+  \item \texttt{generateStaticParams} → lire slugs depuis Prisma ou \texttt{dynamic = 'force-dynamic'}
+  \item Mapper les champs : \texttt{title}, \texttt{summary}, \texttt{content}, \texttt{category}, \texttt{imageUrl}
+\end{enumerate}
+
+\subsubsection{Tâche A2.2 — Enrichir le contenu}
+
+\checkitem 4 à 5 paragraphes par fiche (champ \texttt{content} en base, séparés par \texttt{\textbackslash n\textbackslash n} ou JSON)
+
+\checkitem CTA « Devenir bénévole » (\filepath{/devenir-benevole}) sur chaque détail
+
+\checkitem Photos réelles par action
+
+\checkitem Design liste rapproché de \filepath{components/home/Actions.tsx} (optionnel mais recommandé)
+
+\subsubsection{Tâche A2.3 — Seed initial}
+
+Dans \filepath{prisma/seed.ts}, insérer les 3 actions existantes pour que prod ne soit pas vide :
+
+\begin{lstlisting}
+await prisma.action.createMany({
+  data: [
+    { title: "Aide alimentaire", slug: "aide-alimentaire", ... },
+    { title: "Accompagnement scolaire", slug: "accompagnement-scolaire", ... },
+    { title: "Lien social", slug: "lien-social", ... },
+  ],
+  skipDuplicates: true,
+});
+\end{lstlisting}
+
+\textbf{Validation} : créer une action dans \filepath{/admin/actions} → visible sur \filepath{/nos-actions} sans redéploiement de code.
+
+---
+
+\subsection{A3 — Galerie (\filepath{/galerie})}
+
+\textbf{État} : \partial{} Prisma OK, UX lightbox incomplète.
+
+\textbf{Fichiers} : \filepath{galerie/page.tsx}, \filepath{galerie/GalleryClient.tsx}
+
+\checkitem \textbf{12 images uniques} — ajouter \filepath{10.jpg}, \filepath{11.jpg}, \filepath{12.jpg} (supprimer doublons fallback)
+
+\checkitem \textbf{Lightbox complète} dans \filepath{GalleryClient.tsx} :
+\begin{itemize}
+  \item Touche Escape pour fermer
+  \item Boutons / flèches clavier ← → pour naviguer
+  \item \texttt{document.body.style.overflow = 'hidden'} quand ouverte
+  \item \texttt{aria-label} sur le dialog
+\end{itemize}
+
+\checkitem \textbf{Grille} — supprimer \texttt{row-span-2} non fonctionnel OU configurer \texttt{grid-auto-rows} + \texttt{dense}
+
+\checkitem Message « Aucune photo dans cette catégorie » si filtre vide — \done{} déjà partiellement fait
+
+\textbf{Validation} : ajout admin → visible public ; lightbox utilisable au clavier.
+
+---
+
+\subsection{A4 — Faire un don (\filepath{/faire-un-don})}
+
+\textbf{État} : \done{} Design OK.
+
+\checkitem Tester parcours complet : montant → Stripe Checkout → \filepath{/faire-un-don/succes}
+
+\checkitem Captures d'écran pour la PR
+
+\checkitem Valider texte réduction fiscale 66\% avec le tuteur
+
+\checkitem Ajouter ligne « Paiement sécurisé Stripe — aucune coordonnée bancaire stockée »
+
+\textbf{Ne pas modifier} : \filepath{DonationForm.tsx}, \filepath{api/stripe/checkout}, \filepath{api/stripe/webhook}
+
+---
+
+\subsection{A5 — Politique de confidentialité}
+
+\textbf{État} : \partial{} Page existe, contenu incomplet.
+
+\textbf{Fichier} : \filepath{src/app/(public)/politique-confidentialite/page.tsx}
+
+\checkitem Adresse postale complète de l'association
+
+\checkitem Section sous-traitants : Vercel, Supabase, Stripe, Resend
+
+\checkitem Droit de réclamation CNIL + lien \url{https://www.cnil.fr}
+
+\checkitem Procédure exercice des droits (email, délai 30 jours)
+
+\checkitem Lien vers \filepath{/mentions-legales}
+
+\checkitem Hero sobre (moins d'animations)
+
+\checkitem Validation juridique par le tuteur avant prod
+
+\newpage
+% ═══════════════════════════════════════════════════════════════
+\section{PARTIE B — Dashboard admin (ton périmètre)}
+
+\subsection{B1 — Dons (\filepath{/admin/dons})}
+
+\textbf{État} : \partial{} Fonctionnel, bugs et manques.
+
+\textbf{Fichiers} : \filepath{admin/(panel)/dons/page.tsx}, \filepath{dons/[id]/page.tsx}, \filepath{api/admin/dons/export/route.ts}
+
+\subsubsection{Tâches}
+
+\checkitem \textbf{Corriger le formulaire de filtres} — ajouter \texttt{method="get"} et \texttt{action="/admin/dons"} sur le \texttt{<form>} (actuellement les filtres ne fonctionnent pas)
+
+\checkitem \textbf{Pagination} — 20 dons par page via \texttt{searchParams.page}, Prisma \texttt{skip/take}
+
+\checkitem \textbf{Fiche détail} — lien vers Stripe Dashboard si \texttt{stripePaymentId} :
+\texttt{https://dashboard.stripe.com/payments/\{id\}}
+
+\checkitem \textbf{Stats mois en cours} — carte supplémentaire « Dons ce mois »
+
+\checkitem Tester export CSV connecté en admin
+
+\textbf{Validation} : filtre par statut + recherche email fonctionnent ; export télécharge un CSV valide.
+
+---
+
+\subsection{B2 — Actions (\filepath{/admin/actions})}
+
+\textbf{État} : \partial{} CRUD partiel.
+
+\textbf{Fichier} : \filepath{admin/(panel)/actions/page.tsx}
+
+\checkitem \textbf{Formulaire d'édition} — page \filepath{actions/[id]/page.tsx} ou modal pour modifier titre, slug, summary, content, category, imageUrl
+
+\checkitem \textbf{Lien aperçu} — bouton « Voir sur le site » → \filepath{/nos-actions/[slug]}
+
+\checkitem \textbf{Confirmation suppression} — dialog avant delete
+
+\checkitem Seed (voir A2.3)
+
+\textbf{Validation} : cycle complet créer → modifier → désactiver → invisible sur le site public.
+
+---
+
+\subsection{B3 — Galerie admin (\filepath{/admin/galerie})}
+
+\textbf{État} : \partial{} Ajout/suppression OK.
+
+\checkitem \textbf{Modifier un média} — formulaire édition (titre, catégorie, URL)
+
+\checkitem \textbf{Phase 2 (bonus)} : upload fichier vers \filepath{public/images/gallery/} via API
+
+\checkitem \textbf{Filtre par catégorie} dans l'admin
+
+\checkitem Vérifier \texttt{revalidatePath('/galerie')} après chaque mutation — \done{}
+
+---
+
+\subsection{B4 — Dashboard \& layout admin}
+
+\textbf{Fichiers} : \filepath{admin/(panel)/dashboard/page.tsx}, \filepath{admin/(panel)/layout.tsx}
+
+\checkitem Bloc « 5 derniers dons » avec liens vers fiches
+
+\checkitem Cartes dashboard cliquables → modules correspondants
+
+\checkitem \textbf{Menu mobile} admin (sidebar hamburger sur tablette/mobile)
+
+\checkitem \textbf{Lien actif} dans la sidebar (\texttt{usePathname} → composant client \texttt{AdminNav})
+
+\checkitem Bouton « Voir le site public » → \filepath{/}
+
+\checkitem Afficher email admin connecté en bas de sidebar
+
+\newpage
+% ═══════════════════════════════════════════════════════════════
+\section{PARTIE C — Planning recommandé (3 semaines)}
+
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Semaine} & \textbf{Ramzi} \\
+\midrule
+S1 & A2.1 connecter actions à Prisma + seed + corriger filtres dons \\
+S2 & A1 à propos final + A3 lightbox + B2 édition actions \\
+S3 & A5 RGPD + B4 layout admin + tests + PR finale \\
+\bottomrule
+\end{tabularx}
+
+\section{Checklist finale PR}
+
+\subsection{Pages publiques}
+\begin{itemize}
+  \checkitem /a-propos complet (stats, bureau, 2 images)
+  \checkitem /nos-actions lit Prisma + 3 fiches enrichies
+  \checkitem /galerie : 12 images, lightbox clavier
+  \checkitem /faire-un-don testé Stripe
+  \checkitem /politique-confidentialite validée tuteur
+\end{itemize}
+
+\subsection{Admin}
+\begin{itemize}
+  \checkitem /admin/dons : filtres OK, pagination, export
+  \checkitem /admin/actions : CRUD complet + lien site
+  \checkitem /admin/galerie : edit médias
+  \checkitem Dashboard + menu mobile
+\end{itemize}
+
+\subsection{Livraison}
+\begin{itemize}
+  \checkitem \texttt{npm run build} OK
+  \checkitem 16+ screenshots
+  \checkitem Liste contenus encore en attente association
+  \checkitem Aucun fichier hors périmètre modifié
+\end{itemize}
+
+\vfill
+\begin{center}\small\textcolor{bzgray}{BZ Family — Guide Ramzi — Usage interne}\end{center}
+
+\end{document}
