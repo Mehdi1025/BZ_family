@@ -8,7 +8,7 @@
  * version empilée en dessous. Aucune ressource externe.
  */
 import Link from "next/link";
-import { useEffect, useMemo, useRef, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { ArrowUpRight, BookOpen, CalendarDays, Languages, Package, Trophy, Users } from "lucide-react";
 import { BrandMark } from "@/components/shared/Brand";
 import { DonateButton } from "@/components/experience/DonationDrawer";
@@ -117,28 +117,37 @@ function Panel({ p }: { p: PanelDef }) {
   );
 }
 
-export interface OrbitHeroProps {
-  /** Secondes pour un tour complet de l'anneau. */
-  ringSeconds?: number;
-  className?: string;
-}
-
-export function OrbitHero({ ringSeconds = 46, className }: OrbitHeroProps) {
-  const root = useRef<HTMLDivElement>(null);
-  const spin = useRef<HTMLDivElement>(null);
-  const panelEls = useRef<(HTMLDivElement | null)[]>([]);
-  const panels = useMemo(() => PANELS, []);
-
-  // Mise à l'échelle de la scène 1440px à la largeur disponible
+function useOrbitScale(root: RefObject<HTMLDivElement | null>, varName: string, base: number) {
   useEffect(() => {
     const el = root.current;
     if (!el) return;
-    const ro = new ResizeObserver(([e]) => el.style.setProperty("--oh-s", String(e.contentRect.width / 1440)));
+    const ro = new ResizeObserver(([e]) => el.style.setProperty(varName, String(e.contentRect.width / base)));
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [root, varName, base]);
+}
 
-  // Rotation de l'anneau : uniquement quand la scène est visible
+/** Zoom arrière centré sur la main (repère ~725×670 dans la scène 1440×981). */
+function useMobileOrbitFrame(root: RefObject<HTMLDivElement | null>) {
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => {
+      const w = e.contentRect.width;
+      el.style.setProperty("--oh-ms", String(w / 740));
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [root]);
+}
+
+function useOrbitSpin(
+  root: RefObject<HTMLDivElement | null>,
+  spin: RefObject<HTMLDivElement | null>,
+  panelEls: RefObject<(HTMLDivElement | null)[]>,
+  panels: PanelDef[],
+  ringSeconds: number,
+) {
   useEffect(() => {
     const el = root.current;
     const sp = spin.current;
@@ -190,7 +199,71 @@ export function OrbitHero({ ringSeconds = 46, className }: OrbitHeroProps) {
       io.disconnect();
       document.removeEventListener("visibilitychange", onVis);
     };
-  }, [panels, ringSeconds]);
+  }, [root, spin, panelEls, panels, ringSeconds]);
+}
+
+function OrbitRingScene({
+  spin,
+  panelEls,
+  panels,
+  pathSize,
+  sceneClassName,
+}: {
+  spin: RefObject<HTMLDivElement | null>;
+  panelEls: RefObject<(HTMLDivElement | null)[]>;
+  panels: PanelDef[];
+  pathSize: number;
+  sceneClassName?: string;
+}) {
+  return (
+    <div className={cn(s.scene, sceneClassName)} aria-hidden>
+      <div className={s.world}>
+        <BrandMark className={s.mark} title="" />
+        <div className={s.ringwrap}>
+          <div className={s.orb}>
+            <div
+              className={s.path}
+              style={{ width: pathSize, height: pathSize, left: -(R + 3), top: -(R + 3), transform: "translateY(-52px) rotateX(90deg)" }}
+            />
+            <div className={s.spin} ref={spin}>
+              {panels.map((p, i) => (
+                <div
+                  key={i}
+                  className={s.pnl}
+                  ref={(el) => {
+                    panelEls.current[i] = el;
+                  }}
+                >
+                  <Panel p={p} />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export interface OrbitHeroProps {
+  /** Secondes pour un tour complet de l'anneau. */
+  ringSeconds?: number;
+  className?: string;
+}
+
+export function OrbitHero({ ringSeconds = 46, className }: OrbitHeroProps) {
+  const root = useRef<HTMLDivElement>(null);
+  const spin = useRef<HTMLDivElement>(null);
+  const panelEls = useRef<(HTMLDivElement | null)[]>([]);
+  const mobileRoot = useRef<HTMLDivElement>(null);
+  const mobileSpin = useRef<HTMLDivElement>(null);
+  const mobilePanelEls = useRef<(HTMLDivElement | null)[]>([]);
+  const panels = useMemo(() => PANELS, []);
+
+  useOrbitScale(root, "--oh-s", 1440);
+  useMobileOrbitFrame(mobileRoot);
+  useOrbitSpin(root, spin, panelEls, panels, ringSeconds);
+  useOrbitSpin(mobileRoot, mobileSpin, mobilePanelEls, panels, ringSeconds);
 
   const pathSize = 2 * (R + 3);
 
@@ -235,32 +308,7 @@ export function OrbitHero({ ringSeconds = 46, className }: OrbitHeroProps) {
             <path className={cn(s.pulse, s.pulseR)} d="M1228 608C1226 660 1186 700 1020 712" />
           </svg>
 
-          <div className={cn(s.abs, s.scene)} aria-hidden>
-            <div className={s.world}>
-              <BrandMark className={s.mark} title="" />
-              <div className={s.ringwrap}>
-                <div className={s.orb}>
-                  <div
-                    className={s.path}
-                    style={{ width: pathSize, height: pathSize, left: -(R + 3), top: -(R + 3), transform: "translateY(-52px) rotateX(90deg)" }}
-                  />
-                  <div className={s.spin} ref={spin}>
-                    {panels.map((p, i) => (
-                      <div
-                        key={i}
-                        className={s.pnl}
-                        ref={(el) => {
-                          panelEls.current[i] = el;
-                        }}
-                      >
-                        <Panel p={p} />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+          <OrbitRingScene spin={spin} panelEls={panelEls} panels={panels} pathSize={pathSize} sceneClassName={s.abs} />
 
           <Link href="/evenements/tournoi-inter-quartier-2026" className={cn(s.card, s.cardL)} data-cursor="Voir">
             <div className={s.float}>
@@ -330,6 +378,12 @@ export function OrbitHero({ ringSeconds = 46, className }: OrbitHeroProps) {
         <p className="mx-auto mt-6 max-w-md text-center text-[17px] leading-relaxed text-encre/65">
           {SUBTITLE[0]} {SUBTITLE[1]}
         </p>
+        <div ref={mobileRoot} className={s.mOrbit} aria-hidden>
+          <div className={s.mOrbitStage}>
+            <OrbitRingScene spin={mobileSpin} panelEls={mobilePanelEls} panels={panels} pathSize={pathSize} sceneClassName={s.sceneMobile} />
+          </div>
+        </div>
+
         <div className="mx-auto mt-8 flex max-w-md flex-col gap-3 sm:flex-row sm:justify-center">
           <DonateButton className="inline-flex h-14 items-center justify-center gap-2 rounded-full bg-signal px-7 font-bold text-white">
             Faire un don <ArrowUpRight className="h-4 w-4" />
@@ -337,12 +391,6 @@ export function OrbitHero({ ringSeconds = 46, className }: OrbitHeroProps) {
           <Link href="/partenaires#mecenat" className="inline-flex h-14 items-center justify-center rounded-full border border-encre/15 bg-card px-7 font-semibold">
             Dossier mécénat
           </Link>
-        </div>
-
-        <div className="relative mx-auto mt-12 aspect-square w-[min(78vw,360px)]" aria-hidden>
-          <span className={s.mRing} />
-          <span className={s.mRing2} />
-          <BrandMark className="absolute left-1/2 top-[18%] h-[64%] w-auto -translate-x-1/2 text-encre" title="" />
         </div>
 
         <div className="mt-10 grid gap-3 sm:grid-cols-2">

@@ -1,7 +1,8 @@
 "use client";
 
-import { motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
-import { useRef, type ReactNode } from "react";
+import { motion, useMotionValue, useSpring } from "framer-motion";
+import { useRef, useSyncExternalStore, type ReactNode } from "react";
+import { usePrefersReducedMotion } from "@/lib/hooks/useMediaQuery";
 
 /** Bouton magnétique : réservé aux CTA de don / mécénat et cartes projet. */
 export function Magnetic({
@@ -14,13 +15,18 @@ export function Magnetic({
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const reduced = useReducedMotion();
+  const reduced = usePrefersReducedMotion();
+  const isClient = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const sx = useSpring(x, { stiffness: 220, damping: 18, mass: 0.4 });
   const sy = useSpring(y, { stiffness: 220, damping: 18, mass: 0.4 });
 
-  if (reduced) return <div className={className}>{children}</div>;
+  if (!isClient || reduced) return <div className={className}>{children}</div>;
 
   return (
     <motion.div

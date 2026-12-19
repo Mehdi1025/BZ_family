@@ -1,7 +1,8 @@
 "use client";
 
-import { animate, useInView, useReducedMotion } from "framer-motion";
+import { animate, useInView } from "framer-motion";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { usePrefersReducedMotion } from "@/lib/hooks/useMediaQuery";
 
 const fmt = new Intl.NumberFormat("fr-FR");
 
@@ -26,7 +27,7 @@ export function Counter({
 }) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, margin: "0px 0px -15% 0px" });
-  const reduced = useReducedMotion();
+  const reduced = usePrefersReducedMotion();
   const isClient = useIsClient();
   const [display, setDisplay] = useState(0);
 
@@ -43,7 +44,7 @@ export function Counter({
   const shown = !isClient ? 0 : reduced ? value : display;
 
   return (
-    <span ref={ref} className={className}>
+    <span ref={ref} className={className} suppressHydrationWarning>
       {fmt.format(shown)}
       {suffix}
     </span>

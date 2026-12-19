@@ -14,3 +14,8 @@ export function useMediaQuery(query: string): boolean {
     () => false
   );
 }
+
+/** Même contrat SSR que useMediaQuery — préférer à useReducedMotion (Framer) pour l’hydratation. */
+export function usePrefersReducedMotion(): boolean {
+  return useMediaQuery("(prefers-reduced-motion: reduce)");
+}

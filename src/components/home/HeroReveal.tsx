@@ -2,16 +2,17 @@
 
 import Image from "next/image";
 import { useRef } from "react";
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowDownRight } from "lucide-react";
 import { IMG } from "@/lib/content/fallback";
+import { usePrefersReducedMotion } from "@/lib/hooks/useMediaQuery";
 
 /**
  * 2e temps du hero : la photo s'ouvre au scroll, virée en duotone bleu,
  * le mot « avec » se souligne d'un trait orange et un tampon tourne.
  */
 export function HeroReveal() {
-  const reduced = useReducedMotion();
+  const reduced = usePrefersReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const clip = useTransform(scrollYProgress, [0, 0.45], ["inset(14% 9% 14% 9% round 28px)", "inset(0% 0% 0% 0% round 0px)"]);
