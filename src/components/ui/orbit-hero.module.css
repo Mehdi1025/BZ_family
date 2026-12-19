@@ -440,16 +440,16 @@
 .mOrbit {
   position: relative;
   width: min(92vw, 400px);
-  height: min(128vw, 520px);
-  margin: 2rem auto 0;
-  padding: 28px 6px 12px;
+  height: min(100vw, 408px);
+  margin: 0.25rem auto 0;
+  padding: 8px 6px 10px;
   box-sizing: border-box;
   overflow: hidden;
   isolation: isolate;
 }
 .mOrbitStage {
   position: absolute;
-  inset: 28px 6px 12px;
+  inset: 8px 6px 10px;
   width: auto;
   height: auto;
 }
@@ -461,12 +461,12 @@
   height: 981px;
   margin: -490.5px 0 0 -720px;
   /* Point focal ≈ centre de la main BZ dans la scène 1440×981 */
-  transform: translateY(-20%) scale(var(--oh-ms, 0.5));
-  transform-origin: 50.35% 70%;
+  transform: translateY(calc(-14% + var(--oh-my, 0px))) scale(var(--oh-ms, 0.48));
+  transform-origin: 50.35% 68%;
   pointer-events: none;
 }
 .sceneMobile {
-  perspective-origin: 50.35% 70%;
+  perspective-origin: 50.35% 68%;
 }
 .sceneMobile .mark {
   animation: none;

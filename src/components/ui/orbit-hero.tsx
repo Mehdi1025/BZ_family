@@ -127,16 +127,38 @@ function useOrbitScale(root: RefObject<HTMLDivElement | null>, varName: string, 
   }, [root, varName, base]);
 }
 
-/** Zoom arrière centré sur la main (repère ~725×670 dans la scène 1440×981). */
+/** Cadrage mobile : zoom + léger décalage vertical pour main entière sans vide excessif. */
 function useMobileOrbitFrame(root: RefObject<HTMLDivElement | null>) {
   useEffect(() => {
     const el = root.current;
     if (!el) return;
-    const ro = new ResizeObserver(([e]) => {
-      const w = e.contentRect.width;
-      el.style.setProperty("--oh-ms", String(w / 740));
-    });
+
+    const PAD_TOP = 8;
+    const PAD_BOTTOM = 10;
+
+    const centerHand = () => {
+      const mark = el.querySelector<SVGElement>("svg");
+      if (!mark) return;
+      const o = el.getBoundingClientRect();
+      const m = mark.getBoundingClientRect();
+      const innerH = o.height - PAD_TOP - PAD_BOTTOM;
+      const cy = m.top + m.height / 2 - (o.top + PAD_TOP);
+      const shift = innerH / 2 - cy;
+      const clamped = Math.max(-36, Math.min(36, shift));
+      el.style.setProperty("--oh-my", `${clamped}px`);
+    };
+
+    const frame = () => {
+      el.style.setProperty("--oh-ms", String(el.clientWidth / 800));
+      requestAnimationFrame(() => {
+        centerHand();
+        requestAnimationFrame(centerHand);
+      });
+    };
+
+    const ro = new ResizeObserver(frame);
     ro.observe(el);
+    frame();
     return () => ro.disconnect();
   }, [root]);
 }
@@ -375,7 +397,7 @@ export function OrbitHero({ ringSeconds = 46, className }: OrbitHeroProps) {
           <span className="display block text-[clamp(3rem,13vw,5.5rem)] leading-[0.86]">{TITLE_1}</span>
           <span className="serif-accent block text-[clamp(3rem,13vw,5.5rem)] leading-[0.95] text-signal-deep">{TITLE_2}</span>
         </h1>
-        <p className="mx-auto mt-6 max-w-md text-center text-[17px] leading-relaxed text-encre/65">
+        <p className="mx-auto mt-6 mb-1 max-w-md text-center text-[17px] leading-relaxed text-encre/65">
           {SUBTITLE[0]} {SUBTITLE[1]}
         </p>
         <div ref={mobileRoot} className={s.mOrbit} aria-hidden>
@@ -384,16 +406,7 @@ export function OrbitHero({ ringSeconds = 46, className }: OrbitHeroProps) {
           </div>
         </div>
 
-        <div className="mx-auto mt-8 flex max-w-md flex-col gap-3 sm:flex-row sm:justify-center">
-          <DonateButton className="inline-flex h-14 items-center justify-center gap-2 rounded-full bg-signal px-7 font-bold text-white">
-            Faire un don <ArrowUpRight className="h-4 w-4" />
-          </DonateButton>
-          <Link href="/partenaires#mecenat" className="inline-flex h-14 items-center justify-center rounded-full border border-encre/15 bg-card px-7 font-semibold">
-            Dossier mécénat
-          </Link>
-        </div>
-
-        <div className="mt-10 grid gap-3 sm:grid-cols-2">
+        <div className="mt-8 grid gap-3 sm:grid-cols-2">
           {[
             { e: EVENT_L, href: "/evenements/tournoi-inter-quartier-2026", rot: "-rotate-2" },
             { e: EVENT_R, href: "/evenements/soiree-nouvel-an-2026", rot: "rotate-2" },
@@ -411,10 +424,18 @@ export function OrbitHero({ ringSeconds = 46, className }: OrbitHeroProps) {
             <Counter value={5000} suffix="+" />
           </p>
           <p className="mt-1 text-encre/60">personnes touchées par nos actions</p>
-          <p className="mt-3 flex gap-4 text-sm font-semibold">
+          <p className="mt-3 flex flex-wrap gap-4 text-sm font-semibold">
             <Link href="/mentions-legales" className="link-underline">Mentions légales</Link>
             <Link href="/faire-un-don#transparence" className="link-underline">Où va l&apos;argent</Link>
           </p>
+          <div className="mt-8 flex max-w-md flex-col gap-3 sm:flex-row sm:justify-start">
+            <DonateButton className="inline-flex h-14 items-center justify-center gap-2 rounded-full bg-signal px-7 font-bold text-white">
+              Faire un don <ArrowUpRight className="h-4 w-4" />
+            </DonateButton>
+            <Link href="/partenaires#mecenat" className="inline-flex h-14 items-center justify-center rounded-full border border-encre/15 bg-card px-7 font-semibold">
+              Dossier mécénat
+            </Link>
+          </div>
         </div>
       </div>
     </section>
