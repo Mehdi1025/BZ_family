@@ -7,7 +7,8 @@ import { isIosDevice, usePwaInstall } from "@/components/pwa/usePwaInstall";
 
 export function PwaInstallFromQuery() {
   const params = useSearchParams();
-  const wantInstall = params.get("install") === "1";
+  const wantInstall =
+    params.get("install") === "1" || params.get("install") === "true";
   const { installed, showIosHelp } = usePwaInstall();
   const [iosOpen, setIosOpen] = useState(false);
 

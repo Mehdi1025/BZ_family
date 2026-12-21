@@ -58,7 +58,7 @@ export function PwaInstallBanner() {
       return;
     }
     if (result === "open-app") {
-      window.location.href = "/app?install=1";
+      window.location.href = "/app/install";
     }
   }
 
@@ -78,16 +78,26 @@ export function PwaInstallBanner() {
         <span className="text-encre/75">Agenda, actus et dons sur ton mobile.</span>
       </p>
       <div className="mt-3 flex items-center justify-center gap-2">
-        <button
-          type="button"
-          onClick={onInstall}
-          className="inline-flex h-10 min-w-[7.5rem] flex-1 items-center justify-center gap-1.5 rounded-full bg-encre px-4 text-xs font-bold text-papier"
-        >
-          <Download className="h-3.5 w-3.5" aria-hidden />
-          {canNativeInstall ? "Installer" : "Télécharger"}
-        </button>
+        {canNativeInstall ? (
+          <button
+            type="button"
+            onClick={onInstall}
+            className="inline-flex h-10 min-w-[7.5rem] flex-1 items-center justify-center gap-1.5 rounded-full bg-encre px-4 text-xs font-bold text-papier"
+          >
+            <Download className="h-3.5 w-3.5" aria-hidden />
+            Installer
+          </button>
+        ) : (
+          <Link
+            href="/app/install"
+            className="inline-flex h-10 min-w-[7.5rem] flex-1 items-center justify-center gap-1.5 rounded-full bg-encre px-4 text-xs font-bold text-papier"
+          >
+            <Download className="h-3.5 w-3.5" aria-hidden />
+            Télécharger
+          </Link>
+        )}
         <Link
-          href="/app?install=1"
+          href="/app/install"
           className="inline-flex h-10 min-w-[7.5rem] flex-1 items-center justify-center rounded-full border border-encre/20 px-4 text-xs font-semibold"
         >
           Voir l&apos;app

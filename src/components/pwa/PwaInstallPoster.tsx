@@ -20,7 +20,7 @@ export function PwaInstallPoster() {
       return;
     }
     if (result === "open-app") {
-      window.location.href = "/app?install=1";
+      window.location.href = "/app/install";
     }
   }
 
@@ -60,16 +60,26 @@ export function PwaInstallPoster() {
             </ul>
 
             <div className="mt-8 flex flex-wrap gap-3">
-              <button
-                type="button"
-                onClick={onInstallClick}
-                className="inline-flex h-14 items-center gap-2 rounded-full bg-signal px-7 text-base font-bold text-white transition-colors hover:bg-papier hover:text-encre"
-              >
-                <Download className="h-5 w-5" aria-hidden />
-                {canNativeInstall ? "Installer l'application" : "Télécharger l'app"}
-              </button>
+              {canNativeInstall ? (
+                <button
+                  type="button"
+                  onClick={onInstallClick}
+                  className="inline-flex h-14 items-center gap-2 rounded-full bg-signal px-7 text-base font-bold text-white transition-colors hover:bg-papier hover:text-encre"
+                >
+                  <Download className="h-5 w-5" aria-hidden />
+                  Installer l&apos;application
+                </button>
+              ) : (
+                <Link
+                  href="/app/install"
+                  className="inline-flex h-14 items-center gap-2 rounded-full bg-signal px-7 text-base font-bold text-white transition-colors hover:bg-papier hover:text-encre"
+                >
+                  <Download className="h-5 w-5" aria-hidden />
+                  Télécharger l&apos;app
+                </Link>
+              )}
               <Link
-                href="/app?install=1"
+                href="/app/install"
                 className="inline-flex h-14 items-center gap-2 rounded-full border border-papier/30 px-7 text-base font-semibold transition-colors hover:bg-papier hover:text-encre"
               >
                 <Smartphone className="h-5 w-5" aria-hidden />

@@ -1,4 +1,8 @@
-const CACHE = "bz-app-v2";
+const CACHE = "bz-app-v3";
+
+self.addEventListener("message", (event) => {
+  if (event.data?.type === "SKIP_WAITING") self.skipWaiting();
+});
 const OFFLINE_URL = "/app";
 
 const PRECACHE = [OFFLINE_URL, "/images/logo-192.png", "/images/favicon.png"];

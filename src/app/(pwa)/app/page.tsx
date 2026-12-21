@@ -57,6 +57,12 @@ export default async function PwaHomePage() {
           Installe cette page sur ton écran d&apos;accueil pour accéder vite aux événements,
           actus, dons et bénévolat.
         </p>
+        <Link
+          href="/app/install"
+          className="mt-4 inline-flex h-11 items-center rounded-full bg-signal px-5 text-sm font-bold text-white"
+        >
+          Guide d&apos;installation
+        </Link>
       </section>
 
       <section>
