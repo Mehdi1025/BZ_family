@@ -4,8 +4,8 @@
   "short_name": "BZ Family",
   "description": "Événements, actualités, dons et bénévolat — l'essentiel de BZ Family.",
   "lang": "fr",
-  "start_url": "/app",
-  "scope": "/app/",
+  "start_url": "/app?source=pwa",
+  "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
   "background_color": "#f6f1e8",
@@ -19,10 +19,10 @@
       "purpose": "any"
     },
     {
-      "src": "/images/logo-bz-family.png",
+      "src": "/images/logo-192.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "maskable"
     }
   ]
 }

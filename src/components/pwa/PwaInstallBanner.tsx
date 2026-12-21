@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Download, X } from "lucide-react";
+import { PwaIosHelpDialog } from "@/components/pwa/PwaIosHelpDialog";
 import { useIsMobile } from "@/components/pwa/useIsMobile";
 import { usePwaInstall } from "@/components/pwa/usePwaInstall";
 
@@ -35,6 +36,7 @@ export function PwaInstallBanner() {
   const isMobile = useIsMobile();
   const { installed, canNativeInstall, install } = usePwaInstall();
   const [hidden, setHidden] = useState(true);
+  const [iosOpen, setIosOpen] = useState(false);
 
   useEffect(() => {
     setHidden(isDismissed());
@@ -51,12 +53,19 @@ export function PwaInstallBanner() {
 
   async function onInstall() {
     const result = await install();
-    if (result === "open-app" || result === "ios") window.location.assign("/app");
+    if (result === "ios") {
+      setIosOpen(true);
+      return;
+    }
+    if (result === "open-app") {
+      window.location.href = "/app?install=1";
+    }
   }
 
   if (!visible) return null;
 
   return (
+    <>
     <div
       className="fixed inset-x-0 z-40 border-b border-signal/25 bg-papier px-4 py-3 text-sm text-encre shadow-sm md:hidden"
       style={{ top: HEADER_PX }}
@@ -78,7 +87,7 @@ export function PwaInstallBanner() {
           {canNativeInstall ? "Installer" : "Télécharger"}
         </button>
         <Link
-          href="/app"
+          href="/app?install=1"
           className="inline-flex h-10 min-w-[7.5rem] flex-1 items-center justify-center rounded-full border border-encre/20 px-4 text-xs font-semibold"
         >
           Voir l&apos;app
@@ -96,5 +105,7 @@ export function PwaInstallBanner() {
         </button>
       </div>
     </div>
+    <PwaIosHelpDialog open={iosOpen} onOpenChange={setIosOpen} />
+    </>
   );
 }

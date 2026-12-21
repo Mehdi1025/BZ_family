@@ -3,8 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { Download, Smartphone, X } from "lucide-react";
-import * as Dialog from "@radix-ui/react-dialog";
+import { Download, Smartphone } from "lucide-react";
+import { PwaIosHelpDialog } from "@/components/pwa/PwaIosHelpDialog";
 import { usePwaInstall } from "@/components/pwa/usePwaInstall";
 
 export function PwaInstallPoster() {
@@ -15,8 +15,13 @@ export function PwaInstallPoster() {
 
   async function onInstallClick() {
     const result = await install();
-    if (result === "ios") setIosOpen(true);
-    if (result === "open-app") window.location.assign("/app");
+    if (result === "ios") {
+      setIosOpen(true);
+      return;
+    }
+    if (result === "open-app") {
+      window.location.href = "/app?install=1";
+    }
   }
 
   return (
@@ -64,7 +69,7 @@ export function PwaInstallPoster() {
                 {canNativeInstall ? "Installer l'application" : "Télécharger l'app"}
               </button>
               <Link
-                href="/app"
+                href="/app?install=1"
                 className="inline-flex h-14 items-center gap-2 rounded-full border border-papier/30 px-7 text-base font-semibold transition-colors hover:bg-papier hover:text-encre"
               >
                 <Smartphone className="h-5 w-5" aria-hidden />
@@ -74,43 +79,14 @@ export function PwaInstallPoster() {
 
             {showIosHelp ? (
               <p className="mt-4 text-sm text-papier/60">
-                Sur iPhone : le bouton ouvre les instructions « Ajouter à l&apos;écran d&apos;accueil ».
+                iPhone : utilise <strong>Safari</strong>, puis Partager → Sur l&apos;écran d&apos;accueil.
               </p>
             ) : null}
           </div>
         </div>
       </div>
 
-      <Dialog.Root open={iosOpen} onOpenChange={setIosOpen}>
-        <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 z-[80] bg-encre/70 backdrop-blur-sm" />
-          <Dialog.Content className="fixed left-1/2 top-1/2 z-[81] w-[min(92vw,24rem)] -translate-x-1/2 -translate-y-1/2 rounded-2xl bg-papier p-6 text-encre shadow-xl">
-            <div className="flex items-start justify-between gap-3">
-              <Dialog.Title className="text-lg font-bold">Installer sur iPhone</Dialog.Title>
-              <Dialog.Close className="rounded-full p-1 text-encre/50 hover:bg-encre/5" aria-label="Fermer">
-                <X className="h-5 w-5" />
-              </Dialog.Close>
-            </div>
-            <Dialog.Description asChild>
-              <ol className="mt-4 list-decimal space-y-3 pl-5 text-sm text-encre/80">
-                <li>Ouvre d&apos;abord la page de l&apos;app (bouton ci-dessous).</li>
-                <li>
-                  Appuie sur <strong>Partager</strong> (icône carré avec flèche).
-                </li>
-                <li>
-                  Choisis <strong>Sur l&apos;écran d&apos;accueil</strong>, puis Valider.
-                </li>
-              </ol>
-            </Dialog.Description>
-            <Link
-              href="/app"
-              className="mt-6 flex h-12 items-center justify-center rounded-full bg-encre text-sm font-bold text-papier"
-            >
-              Aller sur l&apos;app
-            </Link>
-          </Dialog.Content>
-        </Dialog.Portal>
-      </Dialog.Root>
+      <PwaIosHelpDialog open={iosOpen} onOpenChange={setIosOpen} />
     </section>
   );
 }

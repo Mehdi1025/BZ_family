@@ -7,7 +7,7 @@ export function PwaServiceWorker() {
     if (!("serviceWorker" in navigator)) return;
 
     navigator.serviceWorker
-      .register("/sw-app.js", { scope: "/app/" })
+      .register("/sw-app.js", { scope: "/" })
       .catch(() => {
         /* install optionnelle */
       });

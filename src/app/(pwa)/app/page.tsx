@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, CalendarDays, Heart, Newspaper, Users } from "lucide-react";
 import { getArticles, getEvents, splitEvents } from "@/lib/content/queries";
+import { PwaAppInstallCard } from "@/components/pwa/PwaAppInstallCard";
 import { formatDate } from "@/lib/utils";
 
 export const revalidate = 300;
@@ -44,6 +45,7 @@ export default async function PwaHomePage() {
 
   return (
     <div className="space-y-10 pb-4">
+      <PwaAppInstallCard />
       <section className="rounded-[24px] bg-encre p-6 text-papier">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-papier/60">
           Mini-app BZ Family

@@ -1,4 +1,4 @@
-const CACHE = "bz-app-v1";
+const CACHE = "bz-app-v2";
 const OFFLINE_URL = "/app";
 
 const PRECACHE = [OFFLINE_URL, "/images/logo-192.png", "/images/favicon.png"];
@@ -23,19 +23,23 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
-  if (!url.pathname.startsWith("/app")) return;
 
-  event.respondWith(
-    fetch(event.request)
-      .then((response) => {
-        if (response.ok && event.request.mode === "navigate") {
-          const copy = response.clone();
-          caches.open(CACHE).then((cache) => cache.put(event.request, copy));
-        }
-        return response;
-      })
-      .catch(() =>
-        caches.match(event.request).then((cached) => cached || caches.match(OFFLINE_URL)),
-      ),
-  );
+  if (url.pathname.startsWith("/app")) {
+    event.respondWith(
+      fetch(event.request)
+        .then((response) => {
+          if (response.ok && event.request.mode === "navigate") {
+            const copy = response.clone();
+            caches.open(CACHE).then((cache) => cache.put(event.request, copy));
+          }
+          return response;
+        })
+        .catch(() =>
+          caches.match(event.request).then((cached) => cached || caches.match(OFFLINE_URL)),
+        ),
+    );
+    return;
+  }
+
+  event.respondWith(fetch(event.request));
 });

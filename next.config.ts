@@ -11,7 +11,7 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/sw-app.js",
-        headers: [{ key: "Service-Worker-Allowed", value: "/app/" }],
+        headers: [{ key: "Service-Worker-Allowed", value: "/" }],
       },
       {
         source: "/(.*)",

@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { DonateProvider } from "@/components/experience/DonationDrawer";
 import { PwaBottomNav } from "@/components/pwa/PwaBottomNav";
 import { PwaHeader } from "@/components/pwa/PwaHeader";
+import { Suspense } from "react";
+import { PwaInstallFromQuery } from "@/components/pwa/PwaInstallFromQuery";
 import { PwaServiceWorker } from "@/components/pwa/PwaServiceWorker";
 
 export const metadata: Metadata = {
@@ -35,6 +37,9 @@ export default function PwaAppLayout({ children }: { children: React.ReactNode }
     <DonateProvider>
       <div className="min-h-dvh bg-papier text-encre">
         <PwaServiceWorker />
+        <Suspense fallback={null}>
+          <PwaInstallFromQuery />
+        </Suspense>
         <PwaHeader />
         <main
           className="mx-auto max-w-lg px-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-4"
