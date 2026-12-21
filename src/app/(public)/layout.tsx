@@ -30,7 +30,6 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
   return (
     <DonateProvider>
       <PwaServiceWorker />
-      <PwaInstallBanner />
       <a
         href="#contenu"
         className="sr-only z-[90] rounded-full bg-encre px-5 py-3 text-papier focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
@@ -41,6 +40,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
       <ScrollProgress />
       <ContextCursor />
       <Header />
+      <PwaInstallBanner />
       <main id="contenu" className="relative">
         {children}
       </main>

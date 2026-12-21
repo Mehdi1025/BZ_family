@@ -1,5 +1,16 @@
 @import "tailwindcss";
 
+/* Bandeau PWA mobile : sous le header fixe (72px), décale le contenu */
+@media (max-width: 767px) {
+  html.pwa-install-banner {
+    --pwa-banner-height: 6.75rem;
+  }
+
+  html.pwa-install-banner main#contenu {
+    padding-top: var(--pwa-banner-height);
+  }
+}
+
 /* ──────────────────────────────────────────────────────────────
    BZ FAMILY — Design system « Affiche de quartier »
    Encre · Papier · Signal. Typo condensée + serif italique.
