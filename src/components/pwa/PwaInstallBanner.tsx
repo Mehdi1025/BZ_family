@@ -93,7 +93,7 @@ export function PwaInstallBanner() {
             className="inline-flex h-10 min-w-[7.5rem] flex-1 items-center justify-center gap-1.5 rounded-full bg-encre px-4 text-xs font-bold text-papier"
           >
             <Download className="h-3.5 w-3.5" aria-hidden />
-            Télécharger
+            Installer (guide)
           </Link>
         )}
         <Link

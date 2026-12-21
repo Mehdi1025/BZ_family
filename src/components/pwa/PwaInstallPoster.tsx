@@ -75,7 +75,7 @@ export function PwaInstallPoster() {
                   className="inline-flex h-14 items-center gap-2 rounded-full bg-signal px-7 text-base font-bold text-white transition-colors hover:bg-papier hover:text-encre"
                 >
                   <Download className="h-5 w-5" aria-hidden />
-                  Télécharger l&apos;app
+                  Voir le guide d&apos;install
                 </Link>
               )}
               <Link

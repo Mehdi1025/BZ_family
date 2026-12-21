@@ -55,6 +55,10 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     title: "BZ Family",
+    statusBarStyle: "default",
+  },
+  icons: {
+    apple: [{ url: "/images/pwa-512.png", sizes: "512x512", type: "image/png" }],
   },
 };
 
