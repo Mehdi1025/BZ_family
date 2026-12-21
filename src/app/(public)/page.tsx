@@ -18,6 +18,7 @@ import { NewsList } from "@/components/home/NewsList";
 import { Synthesis } from "@/components/home/Synthesis";
 import { Marquee } from "@/components/motion/Marquee";
 import { FloatingDonate } from "@/components/experience/FloatingDonate";
+import { PwaInstallPoster } from "@/components/pwa/PwaInstallPoster";
 import { ViewMode } from "@/components/experience/ViewMode";
 import { getActions, getArticles, getEvents, getPartners, splitEvents } from "@/lib/content/queries";
 
@@ -61,6 +62,7 @@ export default async function HomePage() {
       <LivingLedger />
       <SponsorWall partners={partners} />
       <NewsList articles={articles} />
+      <PwaInstallPoster />
       <FloatingDonate />
     </>
   );

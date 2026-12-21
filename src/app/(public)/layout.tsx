@@ -4,6 +4,8 @@ import { SmoothScroll } from "@/components/experience/SmoothScroll";
 import { ContextCursor } from "@/components/experience/ContextCursor";
 import { ScrollProgress } from "@/components/experience/ScrollProgress";
 import { DonateProvider } from "@/components/experience/DonationDrawer";
+import { PwaInstallBanner } from "@/components/pwa/PwaInstallBanner";
+import { PwaServiceWorker } from "@/components/pwa/PwaServiceWorker";
 import { siteConfig } from "@/lib/site";
 
 const jsonLd = {
@@ -27,6 +29,8 @@ const jsonLd = {
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
     <DonateProvider>
+      <PwaServiceWorker />
+      <PwaInstallBanner />
       <a
         href="#contenu"
         className="sr-only z-[90] rounded-full bg-encre px-5 py-3 text-papier focus:not-sr-only focus:fixed focus:left-4 focus:top-4"

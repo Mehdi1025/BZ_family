@@ -51,6 +51,11 @@ export const metadata: Metadata = {
   },
   twitter: { card: "summary_large_image" },
   alternates: { canonical: "/" },
+  manifest: "/bz-app.webmanifest",
+  appleWebApp: {
+    capable: true,
+    title: "BZ Family",
+  },
 };
 
 export const viewport: Viewport = {
