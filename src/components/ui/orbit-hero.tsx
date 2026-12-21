@@ -133,7 +133,7 @@ function useMobileOrbitFrame(root: RefObject<HTMLDivElement | null>) {
     const el = root.current;
     if (!el) return;
 
-    const PAD_TOP = 8;
+    const PAD_TOP = 2;
     const PAD_BOTTOM = 10;
 
     const centerHand = () => {
@@ -397,7 +397,7 @@ export function OrbitHero({ ringSeconds = 46, className }: OrbitHeroProps) {
           <span className="display block text-[clamp(3rem,13vw,5.5rem)] leading-[0.86]">{TITLE_1}</span>
           <span className="serif-accent block text-[clamp(3rem,13vw,5.5rem)] leading-[0.95] text-signal-deep">{TITLE_2}</span>
         </h1>
-        <p className="mx-auto mt-6 mb-1 max-w-md text-center text-[17px] leading-relaxed text-encre/65">
+        <p className="mx-auto mt-6 max-w-md text-center text-[17px] leading-relaxed text-encre/65">
           {SUBTITLE[0]} {SUBTITLE[1]}
         </p>
         <div ref={mobileRoot} className={s.mOrbit} aria-hidden>

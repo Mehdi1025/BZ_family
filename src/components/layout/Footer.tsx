@@ -8,6 +8,7 @@ import { NewsletterForm } from "@/components/layout/NewsletterForm";
 import { Counter } from "@/components/motion/Counter";
 
 const engage = [
+  { href: "/app", label: "App mobile" },
   { href: "/devenir-benevole", label: "Devenir bénévole" },
   { href: "/faire-un-don", label: "Faire un don" },
   { href: "/partenaires#mecenat", label: "Dossier mécénat" },

@@ -7,7 +7,25 @@ export const revalidate = 3600;
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteConfig.url;
   const now = new Date();
-  const pages = ["", "/a-propos", "/nos-actions", "/evenements", "/actualites", "/galerie", "/devenir-benevole", "/faire-un-don", "/partenaires", "/contact", "/mentions-legales", "/politique-confidentialite"];
+  const pages = [
+    "",
+    "/app",
+    "/app/evenements",
+    "/app/actualites",
+    "/app/don",
+    "/app/benevole",
+    "/a-propos",
+    "/nos-actions",
+    "/evenements",
+    "/actualites",
+    "/galerie",
+    "/devenir-benevole",
+    "/faire-un-don",
+    "/partenaires",
+    "/contact",
+    "/mentions-legales",
+    "/politique-confidentialite",
+  ];
   const [actions, events, articles] = await Promise.all([getActions(), getEvents(), getArticles()]);
   return [
     ...pages.map((p) => ({ url: `${base}${p}`, lastModified: now, changeFrequency: "weekly" as const, priority: p === "" ? 1 : 0.7 })),

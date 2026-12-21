@@ -91,6 +91,10 @@ export function DonateProvider({ children }: { children: ReactNode }) {
     if (!/^\S+@\S+\.\S+$/.test(email)) return setFieldError("Adresse e-mail invalide");
     setFieldError(null);
     setStatus("loading");
+    const returnTo =
+      typeof window !== "undefined" && window.location.pathname.startsWith("/app")
+        ? "app"
+        : "site";
     try {
       const res = await fetch("/api/stripe/checkout", {
         method: "POST",
@@ -103,6 +107,7 @@ export function DonateProvider({ children }: { children: ReactNode }) {
           projectId,
           wantsReceipt: taxReceipts && receipt,
           showName,
+          returnTo,
         }),
       });
       if (res.status === 503) return setStatus("unavailable");

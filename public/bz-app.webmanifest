@@ -1,0 +1,28 @@
+{
+  "id": "/app",
+  "name": "BZ Family",
+  "short_name": "BZ Family",
+  "description": "Événements, actualités, dons et bénévolat — l'essentiel de BZ Family.",
+  "lang": "fr",
+  "start_url": "/app",
+  "scope": "/app/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f6f1e8",
+  "theme_color": "#0d0c0a",
+  "categories": ["lifestyle", "social"],
+  "icons": [
+    {
+      "src": "/images/logo-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/images/logo-bz-family.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

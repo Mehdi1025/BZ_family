@@ -12,6 +12,7 @@ const schema = z.object({
   projectId: z.string().max(80).optional(),
   showName: z.boolean().optional().default(false),
   wantsReceipt: z.boolean().optional().default(false),
+  returnTo: z.enum(["site", "app"]).optional().default("site"),
 });
 
 function siteUrl(request: Request) {
@@ -37,6 +38,10 @@ export async function POST(request: Request) {
   const project = microProjects.find((p) => p.id === data.projectId);
   const recurring = data.frequency === "monthly";
   const base = siteUrl(request);
+  const donPaths =
+    data.returnTo === "app"
+      ? { success: `${base}/app/don/succes`, cancel: `${base}/app/don` }
+      : { success: `${base}/faire-un-don/succes`, cancel: `${base}/faire-un-don` };
 
   try {
     const donation = await prisma.donation.create({
@@ -78,8 +83,8 @@ export async function POST(request: Request) {
       ],
       customer_email: data.donorEmail,
       locale: "fr",
-      success_url: `${base}/faire-un-don/succes?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${base}/faire-un-don`,
+      success_url: `${donPaths.success}?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: donPaths.cancel,
       metadata,
       ...(recurring ? { subscription_data: { metadata } } : { payment_intent_data: { metadata } }),
     });
