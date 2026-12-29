@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ArrowUpRight } from "lucide-react";
 import { PageHero } from "@/components/shared/PageHero";
+import { HelloAssoDonLightCard } from "@/components/helloasso/HelloAssoDonLightCard";
 import { HelloAssoDonSection } from "@/components/helloasso/HelloAssoDonSection";
 import { DonateButton } from "@/components/experience/DonationDrawer";
 import { Magnetic } from "@/components/motion/Magnetic";
@@ -60,7 +61,26 @@ export default function DonatePage() {
           </DonateButton>
         </Magnetic>
       </PageHero>
-      <HelloAssoDonSection variant="full" />
+      <section id="donner" className="section-padding scroll-mt-28">
+        <div className="container-bz">
+          <header className="mx-auto mb-10 max-w-2xl text-center">
+            <p className="kicker">Paiement HelloAsso</p>
+            <h2 className="display mt-4 text-3xl">Choisis ton formulaire</h2>
+            <p className="mt-3 text-encre/70">
+              Don rapide à gauche (ou au-dessus sur mobile) ou formulaire complet à droite — paiement sécurisé
+              par HelloAsso.
+            </p>
+          </header>
+          <div className="grid gap-10 lg:grid-cols-12 lg:items-start lg:gap-12">
+            <div id="don-rapide" className="scroll-mt-28 lg:sticky lg:top-28 lg:col-span-4">
+              <HelloAssoDonLightCard title="Don rapide" />
+            </div>
+            <div className="lg:col-span-8">
+              <HelloAssoDonSection variant="full" id="" showIntro embedded />
+            </div>
+          </div>
+        </div>
+      </section>
       <ImpactSimulator />
       <MicroProjects />
       <FundsFlow id="transparence" />

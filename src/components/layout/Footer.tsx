@@ -2,6 +2,7 @@
 import { ArrowUpRight } from "lucide-react";
 import { BrandMark } from "@/components/shared/Brand";
 import { DonateButton } from "@/components/experience/DonationDrawer";
+import { HelloAssoDonButtonBar } from "@/components/helloasso/HelloAssoDonButtonBar";
 import { Magnetic } from "@/components/motion/Magnetic";
 import { navLinks, siteConfig } from "@/lib/site";
 import { NewsletterForm } from "@/components/layout/NewsletterForm";
@@ -32,18 +33,21 @@ export function Footer() {
             <br />
             Rejoins la family.
           </h2>
-          <div className="flex flex-wrap gap-3">
-            <Magnetic>
-              <DonateButton className="inline-flex h-16 items-center gap-3 rounded-full bg-signal px-8 text-base font-bold text-white transition-colors hover:bg-papier hover:text-encre">
-                Faire un don <ArrowUpRight className="h-5 w-5" />
-              </DonateButton>
-            </Magnetic>
-            <Link
-              href="/devenir-benevole"
-              className="inline-flex h-16 items-center rounded-full border border-papier/25 px-8 text-base font-semibold transition-colors hover:bg-papier hover:text-encre"
-            >
-              Devenir bénévole
-            </Link>
+          <div className="flex w-full max-w-md flex-col gap-4 sm:max-w-lg">
+            <HelloAssoDonButtonBar className="max-w-full" />
+            <div className="flex flex-wrap gap-3">
+              <Magnetic>
+                <DonateButton className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-papier/25 px-6 text-sm font-semibold text-papier transition-colors hover:bg-papier hover:text-encre">
+                  Page don complète <ArrowUpRight className="h-4 w-4" />
+                </DonateButton>
+              </Magnetic>
+              <Link
+                href="/devenir-benevole"
+                className="inline-flex h-12 items-center rounded-full border border-papier/25 px-6 text-sm font-semibold transition-colors hover:bg-papier hover:text-encre"
+              >
+                Devenir bénévole
+              </Link>
+            </div>
           </div>
         </div>
 

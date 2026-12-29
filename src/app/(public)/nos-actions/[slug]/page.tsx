@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { HelloAssoDonLightCard } from "@/components/helloasso/HelloAssoDonLightCard";
 import { DonateButton } from "@/components/experience/DonationDrawer";
 import { Magnetic } from "@/components/motion/Magnetic";
 import { LineReveal } from "@/components/motion/LineReveal";
@@ -75,6 +76,7 @@ export default async function ActionPage({ params }: Props) {
                 </Link>
               </div>
             </div>
+            <HelloAssoDonLightCard title="Soutenir cette action" />
           </aside>
           <div className="prose-bz lg:col-span-7 lg:col-start-6">
             {lead && <p className="lead">{lead}</p>}

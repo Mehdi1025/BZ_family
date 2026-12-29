@@ -12,6 +12,7 @@ import {
 import { ArrowUpRight } from "lucide-react";
 import { Logo } from "@/components/shared/Logo";
 import { DonateButton } from "@/components/experience/DonationDrawer";
+import { HelloAssoDonButtonBar } from "@/components/helloasso/HelloAssoDonButtonBar";
 import { getLenis } from "@/components/experience/SmoothScroll";
 import { Magnetic } from "@/components/motion/Magnetic";
 import { navLinks, siteConfig } from "@/lib/site";
@@ -99,10 +100,12 @@ export function Header() {
             >
               Bénévole
             </Link>
+            <div className="hidden md:block">
+              <HelloAssoDonButtonBar className="max-w-[220px] lg:max-w-[260px]" />
+            </div>
             <Magnetic strength={0.25}>
-              <DonateButton className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-full bg-signal px-4 text-sm font-bold text-white transition-colors hover:bg-encre hover:text-papier sm:px-5">
-                <span className="sm:hidden">Don</span>
-                <span className="hidden sm:inline">Faire un don</span>
+              <DonateButton className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-full bg-signal px-4 text-sm font-bold text-white transition-colors hover:bg-encre hover:text-papier sm:px-5 md:hidden">
+                <span>Don</span>
               </DonateButton>
             </Magnetic>
             <button

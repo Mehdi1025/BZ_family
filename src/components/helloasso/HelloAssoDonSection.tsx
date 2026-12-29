@@ -5,17 +5,19 @@ export function HelloAssoDonSection({
   variant = "full",
   id = "donner",
   showIntro = true,
+  embedded = false,
 }: {
   variant?: HelloAssoWidgetVariant;
   id?: string;
   showIntro?: boolean;
+  /** Dans une grille (ex. colonne sur /faire-un-don), sans section pleine largeur. */
+  embedded?: boolean;
 }) {
   const urls = getHelloAssoWidgetUrls();
   const src = variant === "light" ? urls.light : variant === "button" ? urls.button : urls.full;
 
-  return (
-    <section id={id} className="section-padding scroll-mt-28">
-      <div className="container-bz">
+  const body = (
+    <>
         {showIntro && variant !== "button" && (
           <header className="mx-auto mb-8 max-w-2xl text-center">
             <p className="kicker">Paiement HelloAsso</p>
@@ -42,7 +44,16 @@ export function HelloAssoDonSection({
             Paiement sécurisé par HelloAsso · nous ne voyons pas vos coordonnées bancaires
           </p>
         )}
-      </div>
+    </>
+  );
+
+  if (embedded) {
+    return <div className="w-full">{body}</div>;
+  }
+
+  return (
+    <section id={id} className="section-padding scroll-mt-28">
+      <div className="container-bz">{body}</div>
     </section>
   );
 }

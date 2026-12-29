@@ -4,6 +4,7 @@ import { MecenatGenerator } from "@/components/home/MecenatGenerator";
 import { SponsorWall } from "@/components/home/SponsorWall";
 import { FundsFlow } from "@/components/home/FundsFlow";
 import { Reveal } from "@/components/motion/Reveal";
+import { HelloAssoDonLightCard } from "@/components/helloasso/HelloAssoDonLightCard";
 import { getActions, getPartners } from "@/lib/content/queries";
 
 export const revalidate = 300;
@@ -40,6 +41,11 @@ export default async function PartnersPage() {
               <p className="mt-3 text-encre/65">{w.text}</p>
             </Reveal>
           ))}
+        </div>
+      </section>
+      <section className="container-bz pb-12">
+        <div className="mx-auto max-w-md">
+          <HelloAssoDonLightCard title="Don particulier · HelloAsso" />
         </div>
       </section>
       <MecenatGenerator actions={actions} />
