@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ArrowUpRight } from "lucide-react";
 import { PageHero } from "@/components/shared/PageHero";
+import { HelloAssoDonSection } from "@/components/helloasso/HelloAssoDonSection";
 import { DonateButton } from "@/components/experience/DonationDrawer";
 import { Magnetic } from "@/components/motion/Magnetic";
 import { ImpactSimulator } from "@/components/home/ImpactSimulator";
@@ -8,6 +9,7 @@ import { MicroProjects } from "@/components/home/MicroProjects";
 import { FundsFlow } from "@/components/home/FundsFlow";
 import { LivingLedger } from "@/components/home/LivingLedger";
 import { siteConfig } from "@/lib/site";
+import { paymentProviderPublicLabel } from "@/lib/payments/provider";
 
 export const metadata: Metadata = {
   title: "Faire un don",
@@ -16,10 +18,12 @@ export const metadata: Metadata = {
   alternates: { canonical: "/faire-un-don" },
 };
 
+const paymentLabel = paymentProviderPublicLabel();
+
 const FAQ = [
   {
     q: "Mon paiement est-il sécurisé ?",
-    a: "Oui. Le paiement est traité par Stripe, leader du paiement en ligne. Nous ne voyons jamais vos coordonnées bancaires.",
+    a: `Oui. Le paiement est traité par ${paymentLabel}. Nous ne voyons jamais vos coordonnées bancaires.`,
   },
   {
     q: "Puis-je arrêter un don mensuel ?",
@@ -33,7 +37,7 @@ const FAQ = [
   },
   {
     q: "Mon nom sera-t-il affiché ?",
-    a: "Non, sauf si vous cochez la case prévue : votre don apparaît anonymement dans le Grand Livre. Votre e-mail n'est jamais publié.",
+    a: "Sur le formulaire HelloAsso, c'est vous qui choisissez. Le Grand Livre du site peut ne pas afficher automatiquement les dons passés uniquement via ce formulaire.",
   },
   {
     q: "Je préfère donner autrement",
@@ -56,6 +60,7 @@ export default function DonatePage() {
           </DonateButton>
         </Magnetic>
       </PageHero>
+      <HelloAssoDonSection variant="full" />
       <ImpactSimulator />
       <MicroProjects />
       <FundsFlow id="transparence" />

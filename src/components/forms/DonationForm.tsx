@@ -51,7 +51,7 @@ export function DonationForm() {
   async function onSubmit(data: DonationFormData) {
     setStatus("loading");
     try {
-      const res = await fetch("/api/stripe/checkout", {
+      const res = await fetch("/api/donations/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -62,7 +62,7 @@ export function DonationForm() {
       });
       const { url } = await res.json();
       if (url) window.location.assign(url);
-      else throw new Error("Pas d'URL Stripe");
+      else throw new Error("Pas d'URL de paiement");
     } catch {
       setStatus("error");
     }
@@ -126,7 +126,7 @@ export function DonationForm() {
 
       {status === "error" && (
         <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
-          Impossible de lancer le paiement. Vérifiez la configuration Stripe.
+          Impossible de lancer le paiement. Vérifiez la configuration HelloAsso / paiement en ligne.
         </p>
       )}
 

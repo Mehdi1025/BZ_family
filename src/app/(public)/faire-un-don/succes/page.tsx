@@ -3,7 +3,7 @@ import Link from "next/link";
 import { LineReveal } from "@/components/motion/LineReveal";
 import { LivingLedger } from "@/components/home/LivingLedger";
 import { ImpactCertificate } from "@/components/experience/ImpactCertificate";
-import { confirmFromSession } from "@/lib/donations/confirm";
+import { confirmDonationReturn } from "@/lib/donations/confirm";
 
 export const dynamic = "force-dynamic";
 
@@ -12,11 +12,13 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-type Props = { searchParams: Promise<{ session_id?: string }> };
+type Props = {
+  searchParams: Promise<{ checkoutIntentId?: string; code?: string }>;
+};
 
 export default async function DonationSuccessPage({ searchParams }: Props) {
-  const { session_id } = await searchParams;
-  const donation = await confirmFromSession(session_id);
+  const { checkoutIntentId, code } = await searchParams;
+  const donation = await confirmDonationReturn({ checkoutIntentId, code });
 
   return (
     <>

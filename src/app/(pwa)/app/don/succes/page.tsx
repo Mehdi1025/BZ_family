@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { confirmFromSession } from "@/lib/donations/confirm";
+import { confirmDonationReturn } from "@/lib/donations/confirm";
 
 export const dynamic = "force-dynamic";
 
@@ -9,11 +9,13 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-type Props = { searchParams: Promise<{ session_id?: string }> };
+type Props = {
+  searchParams: Promise<{ checkoutIntentId?: string; code?: string }>;
+};
 
 export default async function PwaDonSuccessPage({ searchParams }: Props) {
-  const { session_id } = await searchParams;
-  const donation = await confirmFromSession(session_id);
+  const { checkoutIntentId, code } = await searchParams;
+  const donation = await confirmDonationReturn({ checkoutIntentId, code });
 
   return (
     <div className="space-y-8 pb-4 pt-4 text-center">

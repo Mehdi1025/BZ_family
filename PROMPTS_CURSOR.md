@@ -17,7 +17,7 @@ Tout est **déjà codé et intégré** dans ce zip. Palette du site : **bleu du 
 ## Prompt 1 : à coller dans Cursor après avoir ouvert le projet
 
 ```
-Contexte : projet Next.js 16 (App Router, React 19), TypeScript strict, Tailwind v4 (tokens dans src/app/globals.css via @theme, pas de tailwind.config), Prisma, Stripe, Resend. Lis README.md et PROMPTS_CURSOR.md avant toute modification.
+Contexte : projet Next.js 16 (App Router, React 19), TypeScript strict, Tailwind v4 (tokens dans src/app/globals.css via @theme, pas de tailwind.config), Prisma, HelloAsso, Resend. Lis README.md et PROMPTS_CURSOR.md avant toute modification.
 
 Charte couleurs à respecter :
 - Couleur principale = bleu #2563EB (token `signal` / `primary`). Boutons d'action : `bg-signal text-white`. Texte bleu sur fond sombre : `text-signal-light` (#60A5FA).

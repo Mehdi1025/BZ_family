@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { isDonationsCheckoutEnabled } from "@/lib/payments/provider";
 
 export const dynamic = "force-dynamic";
 
@@ -16,8 +17,9 @@ export async function GET() {
     DATABASE_URL: env("DATABASE_URL"),
     AUTH_SECRET: env("AUTH_SECRET"),
     NEXT_PUBLIC_SITE_URL: env("NEXT_PUBLIC_SITE_URL"),
-    STRIPE_SECRET_KEY: env("STRIPE_SECRET_KEY"),
-    STRIPE_WEBHOOK_SECRET: env("STRIPE_WEBHOOK_SECRET"),
+    payments: isDonationsCheckoutEnabled() ? "ok" : "missing",
+    HELLOASSO_CLIENT_ID: env("HELLOASSO_CLIENT_ID"),
+    HELLOASSO_ORGANIZATION_SLUG: env("HELLOASSO_ORGANIZATION_SLUG"),
     RESEND_API_KEY: env("RESEND_API_KEY"),
     database: "missing",
     admin_account: "missing",

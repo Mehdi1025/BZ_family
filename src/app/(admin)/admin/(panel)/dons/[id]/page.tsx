@@ -69,9 +69,13 @@ export default async function AdminDonationDetailPage({
             </p>
           </div>
           <div>
-            <p className="font-semibold">Paiement Stripe</p>
+            <p className="font-semibold">Prestataire</p>
+            <p className="text-muted-foreground">{donation.provider}</p>
+          </div>
+          <div>
+            <p className="font-semibold">Référence paiement</p>
             <p className="break-all text-muted-foreground">
-              {donation.stripePaymentId ?? "Non renseigné"}
+              {donation.paymentRef ?? "Non renseigné"}
             </p>
           </div>
         </CardContent>

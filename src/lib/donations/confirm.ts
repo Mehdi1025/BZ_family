@@ -1,62 +1,80 @@
 import prisma from "@/lib/prisma";
-import { getStripe } from "@/lib/stripe";
 import { microProjects } from "@/lib/content/impact";
+import { helloAssoFetch, organizationCheckoutIntentsPath } from "@/lib/helloasso/client";
+import { completeDonation } from "@/lib/donations/complete";
+import type { ConfirmedDonation } from "@/lib/donations/types";
+import { isHelloAssoConfigured } from "@/lib/payments/provider";
 
-export interface ConfirmedDonation {
-  id: string;
-  n: number;
-  amount: number;
-  recurring: boolean;
-  project: string;
-  name: string | null;
-  date: string;
+export type { ConfirmedDonation } from "@/lib/donations/types";
+
+type HelloAssoIntent = {
+  id: number;
+  metadata?: { donationId?: string } | string;
+  order?: { id?: number; payments?: { state?: string }[] };
+};
+
+function readDonationIdFromMetadata(metadata: HelloAssoIntent["metadata"]): string | null {
+  if (!metadata) return null;
+  if (typeof metadata === "string") {
+    try {
+      const parsed = JSON.parse(metadata) as { donationId?: string };
+      return parsed.donationId ?? null;
+    } catch {
+      return null;
+    }
+  }
+  return metadata.donationId ?? null;
 }
 
-/**
- * Vérifie une session Stripe (page de remerciement) et confirme le don si
- * le paiement est réellement validé. Idempotent : le webhook peut aussi
- * l'avoir fait. Renvoie null si rien n'est vérifiable.
- */
-export async function confirmFromSession(sessionId: string | undefined): Promise<ConfirmedDonation | null> {
-  if (!sessionId || !/^cs_[A-Za-z0-9_]+$/.test(sessionId) || !process.env.DATABASE_URL) return null;
-  const stripe = getStripe();
-  if (!stripe) return null;
+/** Page de remerciement après retour HelloAsso (checkoutIntentId + code). */
+export async function confirmDonationReturn(params: {
+  checkoutIntentId?: string;
+  code?: string;
+}): Promise<ConfirmedDonation | null> {
+  if (params.checkoutIntentId && params.code === "succeeded") {
+    return confirmFromHelloAssoCheckout(params.checkoutIntentId);
+  }
+  return null;
+}
+
+export async function confirmFromHelloAssoCheckout(
+  checkoutIntentId: string,
+): Promise<ConfirmedDonation | null> {
+  if (!process.env.DATABASE_URL || !isHelloAssoConfigured()) return null;
+  const id = Number(checkoutIntentId);
+  if (!Number.isFinite(id)) return null;
+
   try {
-    const session = await stripe.checkout.sessions.retrieve(sessionId);
-    const donationId = session.metadata?.donationId;
-    const paid = session.payment_status === "paid" || session.status === "complete";
-    if (!donationId || !paid) return null;
+    const intent = await helloAssoFetch<HelloAssoIntent>(
+      `${organizationCheckoutIntentsPath()}/${id}`,
+    );
+    if (!intent.order) return null;
 
-    const reference =
-      (typeof session.payment_intent === "string" ? session.payment_intent : null) ??
-      (typeof session.subscription === "string" ? session.subscription : null) ??
-      session.id;
+    const donationId = readDonationIdFromMetadata(intent.metadata);
+    if (!donationId) return null;
 
-    const existing = await prisma.donation.findUnique({ where: { id: donationId } });
-    if (!existing) return null;
-    const donation =
-      existing.status === "COMPLETED"
-        ? existing
-        : await prisma.donation.update({
-            where: { id: donationId },
-            data: { status: "COMPLETED", stripePaymentId: existing.stripePaymentId ?? reference },
-          });
-
-    const n = await prisma.donation.count({
-      where: { status: "COMPLETED", createdAt: { lte: donation.createdAt } },
-    });
-
-    return {
-      id: donation.id,
-      n,
-      amount: donation.amount / 100,
-      recurring: donation.recurring,
-      project: microProjects.find((p) => p.id === donation.projectId)?.title ?? "Actions générales",
-      name: donation.isPublic && donation.publicName ? donation.publicName : null,
-      date: donation.createdAt.toISOString(),
-    };
+    const ref = intent.order.id != null ? `ha-order-${intent.order.id}` : `ha-checkout-${id}`;
+    return completeDonation(donationId, ref);
   } catch (error) {
-    console.error("[donation] confirmation impossible", error);
+    console.error("[donation] confirmation HelloAsso impossible", error);
     return null;
   }
+}
+
+/** Lecture seule si le don est déjà validé (webhook). */
+export async function confirmedDonationById(id: string): Promise<ConfirmedDonation | null> {
+  const donation = await prisma.donation.findUnique({ where: { id } });
+  if (!donation || donation.status !== "COMPLETED") return null;
+  const n = await prisma.donation.count({
+    where: { status: "COMPLETED", createdAt: { lte: donation.createdAt } },
+  });
+  return {
+    id: donation.id,
+    n,
+    amount: donation.amount / 100,
+    recurring: donation.recurring,
+    project: microProjects.find((p) => p.id === donation.projectId)?.title ?? "Actions générales",
+    name: donation.isPublic && donation.publicName ? donation.publicName : null,
+    date: donation.createdAt.toISOString(),
+  };
 }

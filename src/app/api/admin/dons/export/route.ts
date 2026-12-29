@@ -20,6 +20,8 @@ export async function GET() {
     "donorEmail",
     "amount",
     "status",
+    "provider",
+    "paymentRef",
     "createdAt",
   ];
 
@@ -29,6 +31,8 @@ export async function GET() {
     donation.donorEmail,
     String(donation.amount),
     donation.status,
+    donation.provider,
+    donation.paymentRef ?? "",
     donation.createdAt.toISOString(),
   ]);
 

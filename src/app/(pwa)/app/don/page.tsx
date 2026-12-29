@@ -1,17 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { HelloAssoDonSection } from "@/components/helloasso/HelloAssoDonSection";
 import { DonateButton } from "@/components/experience/DonationDrawer";
 import { MicroProjects } from "@/components/home/MicroProjects";
 import { siteConfig } from "@/lib/site";
+import { paymentProviderPublicLabel } from "@/lib/payments/provider";
 
 export const metadata: Metadata = {
   title: "Faire un don",
 };
 
+const paymentLabel = paymentProviderPublicLabel();
+
 const FAQ = [
   {
     q: "Paiement sécurisé ?",
-    a: "Oui, via Stripe. Nous ne stockons pas vos coordonnées bancaires.",
+    a: `Oui, via ${paymentLabel}. Nous ne stockons pas vos coordonnées bancaires.`,
   },
   {
     q: "Don mensuel",
@@ -38,8 +42,10 @@ export default function PwaDonPage() {
       </div>
 
       <DonateButton className="flex h-14 w-full items-center justify-center rounded-full bg-signal text-base font-bold text-white">
-        Donner maintenant
+        Aller au formulaire
       </DonateButton>
+
+      <HelloAssoDonSection variant="full" id="donner" showIntro={false} />
 
       <MicroProjects />
 

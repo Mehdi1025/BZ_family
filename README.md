@@ -2,7 +2,7 @@
 
 > Ensemble, faisons grandir notre quartier. Bourtzwiller · Mulhouse.
 
-**Stack** : Next.js 16 (App Router) · TypeScript · Tailwind CSS v4 · Framer Motion · Lenis · Prisma + PostgreSQL (Supabase) · Auth.js · Stripe · Resend.
+**Stack** : Next.js 16 (App Router) · TypeScript · Tailwind CSS v4 · Framer Motion · Lenis · Prisma + PostgreSQL · Auth.js · HelloAsso · Resend.
 
 ## Démarrage
 
@@ -28,7 +28,7 @@ Le site public fonctionne **même sans base de données** : chaque page retombe 
 
 ## Fonctionnalités clés
 
-- Tiroir de don latéral (ponctuel / mensuel, don fléché, prénom public optionnel) → Stripe Checkout
+- Dons via **widget HelloAsso** (iframe formulaire) sur `/faire-un-don` — boutons « Donner » mènent au formulaire ; mode API redirection optionnel (`NEXT_PUBLIC_HELLOASSO_DON_MODE=checkout`)
 - Grand Livre Vivant : constellation canvas (1 point = 5 personnes touchées, 1 point orange = 1 vrai don payé) + vue Audit filtrable
 - Certificat d'impact numéroté (PNG) sur la page de remerciement
 - Compteur d'impact piloté au scroll, simulateur avec réduction d'impôt, Sankey de répartition des fonds
@@ -40,7 +40,12 @@ Le site public fonctionne **même sans base de données** : chaque page retombe 
 `/admin/login` — le compte est créé par `npm run db:seed` à partir de `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
 `/api/health` donne l'état de la configuration (sans jamais exposer d'identifiants).
 
-## Stripe
+## Paiement des dons (HelloAsso)
 
-Webhook à déclarer sur `https://www.bzfamily.fr/api/stripe/webhook` avec les événements
-`checkout.session.completed`, `checkout.session.expired`, `checkout.session.async_payment_failed`.
+Renseigner `HELLOASSO_CLIENT_ID`, `HELLOASSO_CLIENT_SECRET`, `HELLOASSO_ORGANIZATION_SLUG`. Dans HelloAsso → *Intégrations et API*, déclarer l’URL de notification :
+
+`https://www.bzfamily.fr/api/helloasso/webhook`
+
+Tester d’abord avec `HELLOASSO_SANDBOX=true` (compte helloasso-sandbox.com).
+
+Après changement de schéma dons : `npx prisma migrate deploy` (prod) ou `npm run db:push` (dev).

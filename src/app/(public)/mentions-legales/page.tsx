@@ -72,6 +72,15 @@ export default function LegalNoticePage() {
             </p>
           ),
         },
+        {
+          title: "Paiement des dons",
+          body: (
+            <p>
+              Les dons en ligne sont collectés via la plateforme HelloAsso (HelloAsso, prestataire de paiement agréé
+              pour les associations). BZ Family ne collecte ni ne stocke vos coordonnées bancaires.
+            </p>
+          ),
+        },
       ]}
     />
   );

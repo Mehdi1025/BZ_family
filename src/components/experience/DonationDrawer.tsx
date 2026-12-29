@@ -3,6 +3,8 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Check, Loader2, Lock, X } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   createContext,
   useCallback,
@@ -12,9 +14,11 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { isHelloAssoWidgetDonMode, resolveDonateHref } from "@/lib/helloasso/don-mode";
 import { getLenis } from "@/components/experience/SmoothScroll";
 import { siteConfig } from "@/lib/site";
 import { costAfterTax, microProjects, tierFor } from "@/lib/content/impact";
+import { publicPaymentLabel } from "@/lib/payments/public";
 import { cn, formatEuros } from "@/lib/utils";
 
 export type Frequency = "once" | "monthly";
@@ -96,7 +100,7 @@ export function DonateProvider({ children }: { children: ReactNode }) {
         ? "app"
         : "site";
     try {
-      const res = await fetch("/api/stripe/checkout", {
+      const res = await fetch("/api/donations/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -344,7 +348,8 @@ export function DonateProvider({ children }: { children: ReactNode }) {
                         )}
                       </button>
                       <p className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
-                        <Lock className="h-3.5 w-3.5" /> Paiement sécurisé par Stripe · résiliable à tout moment
+                        <Lock className="h-3.5 w-3.5" /> Paiement sécurisé par {publicPaymentLabel()}
+                        {frequency === "monthly" ? " · 12 mensualités via HelloAsso" : ""}
                       </p>
                     </div>
                   </form>
@@ -358,7 +363,7 @@ export function DonateProvider({ children }: { children: ReactNode }) {
   );
 }
 
-/** Bouton qui ouvre le tiroir de don (sans quitter la page). */
+/** Bouton don : widget HelloAsso (#donner) ou tiroir checkout API. */
 export function DonateButton({
   children,
   className,
@@ -375,6 +380,18 @@ export function DonateButton({
   cursorLabel?: string;
 }) {
   const { open } = useDonate();
+  const pathname = usePathname();
+  const widgetMode = isHelloAssoWidgetDonMode();
+
+  if (widgetMode) {
+    const href = resolveDonateHref(pathname ?? "/");
+    return (
+      <Link href={href} data-cursor={cursorLabel} className={className}>
+        {children}
+      </Link>
+    );
+  }
+
   return (
     <button
       type="button"

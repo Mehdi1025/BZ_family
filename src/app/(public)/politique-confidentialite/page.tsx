@@ -26,7 +26,10 @@ export default function PrivacyPolicyPage() {
               <li>Contact et newsletter : nom, e-mail, message.</li>
               <li>Bénévolat : nom, e-mail, téléphone, disponibilités, compétences, motivation.</li>
               <li>Inscriptions aux événements : nom, e-mail, téléphone.</li>
-              <li>Dons : nom, e-mail, montant, projet choisi. Le paiement est traité par Stripe : nous ne voyons jamais vos coordonnées bancaires.</li>
+              <li>
+                Dons : nom, e-mail, montant, projet choisi. Le paiement est traité par HelloAsso : nous ne voyons
+                jamais vos coordonnées bancaires.
+              </li>
             </ul>
           ),
         },
@@ -60,7 +63,13 @@ export default function PrivacyPolicyPage() {
         },
         {
           title: "Destinataires",
-          body: <p>Les membres habilités de BZ Family et nos prestataires techniques (hébergement, e-mail, paiement). Vos données ne sont jamais vendues.</p>,
+          body: (
+            <p>
+              Les membres habilités de BZ Family et nos prestataires techniques : Vercel (hébergement), Resend
+              (e-mails), HelloAsso (paiement des dons), hébergeur de base de données (PostgreSQL). Vos données ne sont
+              jamais vendues.
+            </p>
+          ),
         },
         {
           title: "Vos droits",
