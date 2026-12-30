@@ -12,7 +12,6 @@ import {
 import { ArrowUpRight } from "lucide-react";
 import { Logo } from "@/components/shared/Logo";
 import { DonateButton } from "@/components/experience/DonationDrawer";
-import { HelloAssoDonButtonBar } from "@/components/helloasso/HelloAssoDonButtonBar";
 import { getLenis } from "@/components/experience/SmoothScroll";
 import { Magnetic } from "@/components/motion/Magnetic";
 import { navLinks, siteConfig } from "@/lib/site";
@@ -88,11 +87,11 @@ export function Header() {
             ))}
           </nav>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             <Link
               href="/devenir-benevole"
               className={cn(
-                "hidden h-11 items-center rounded-full border px-5 text-sm font-semibold transition-colors md:inline-flex",
+                "hidden h-11 items-center justify-center rounded-full border px-5 text-sm font-semibold leading-none transition-colors md:inline-flex",
                 menuOpen
                   ? "border-papier/25 text-papier hover:bg-papier hover:text-encre"
                   : "border-encre/15 text-encre hover:bg-encre hover:text-papier"
@@ -100,12 +99,15 @@ export function Header() {
             >
               Bénévole
             </Link>
-            <div className="hidden md:block">
-              <HelloAssoDonButtonBar className="max-w-[220px] lg:max-w-[260px]" />
-            </div>
-            <Magnetic strength={0.25}>
-              <DonateButton className="inline-flex h-11 items-center gap-2 whitespace-nowrap rounded-full bg-signal px-4 text-sm font-bold text-white transition-colors hover:bg-encre hover:text-papier sm:px-5 md:hidden">
-                <span>Don</span>
+            <Magnetic strength={0.25} className="inline-flex shrink-0 items-center self-center">
+              <DonateButton
+                className={cn(
+                  "inline-flex h-11 min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-signal px-4 text-sm font-bold leading-none text-white shadow-[0_8px_20px_-10px_rgba(37,99,235,0.85)] transition-colors hover:bg-encre hover:text-papier sm:px-5",
+                  menuOpen && "bg-papier text-encre shadow-none hover:bg-signal hover:text-white"
+                )}
+              >
+                <span className="sm:hidden">Don</span>
+                <span className="hidden sm:inline">Faire un don</span>
               </DonateButton>
             </Magnetic>
             <button
