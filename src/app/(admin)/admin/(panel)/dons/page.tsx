@@ -47,6 +47,8 @@ export default async function AdminDonationsPage(props: {
     completedCount: 0,
     filteredTotal: 0,
     monthlyAmount: 0,
+    donateClicks: 0,
+    donateClicksMonth: 0,
   };
 
   try {
@@ -73,6 +75,8 @@ export default async function AdminDonationsPage(props: {
       monthStats,
       filteredTotal,
       filteredDonations,
+      donateClicks,
+      donateClicksMonth,
     ] =
       await Promise.all([
         prisma.donation.aggregate({
@@ -96,6 +100,8 @@ export default async function AdminDonationsPage(props: {
           skip: (currentPage - 1) * perPage,
           take: perPage,
         }),
+        prisma.donateClick.count(),
+        prisma.donateClick.count({ where: { createdAt: { gte: monthStart } } }),
       ]);
 
     donations = filteredDonations;
@@ -106,6 +112,8 @@ export default async function AdminDonationsPage(props: {
       completedCount,
       filteredTotal,
       monthlyAmount: monthStats._sum.amount ?? 0,
+      donateClicks,
+      donateClicksMonth,
     };
   } catch {
     // Database unavailable: page still renders.
@@ -119,7 +127,8 @@ export default async function AdminDonationsPage(props: {
         <div>
           <h1 className="text-3xl font-bold">Dons</h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Suivi des dons reçus, recherche rapide et export des données.
+            Paiements enregistrés via HelloAsso (widget) : tableau de bord HelloAsso. Ici : clics sur les
+            boutons du site et dons passés par l’API (si activée).
           </p>
         </div>
         <Button asChild variant="outline">
@@ -127,7 +136,18 @@ export default async function AdminDonationsPage(props: {
         </Button>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm text-muted-foreground">
+              Clics « Faire un don »
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-3xl font-bold">{stats.donateClicks}</p>
+            <p className="mt-1 text-xs text-muted-foreground">{stats.donateClicksMonth} ce mois</p>
+          </CardContent>
+        </Card>
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm text-muted-foreground">
