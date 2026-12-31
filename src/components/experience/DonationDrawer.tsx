@@ -14,6 +14,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { recordDonateClick } from "@/lib/analytics/record-donate-click";
 import { isHelloAssoWidgetDonMode, resolveDonateHref } from "@/lib/helloasso/don-mode";
 import { getLenis } from "@/components/experience/SmoothScroll";
 import { siteConfig } from "@/lib/site";
@@ -371,6 +372,7 @@ export function DonateButton({
   frequency,
   projectId,
   cursorLabel = "Donner",
+  trackSource = "button",
 }: {
   children: ReactNode;
   className?: string;
@@ -378,15 +380,24 @@ export function DonateButton({
   frequency?: Frequency;
   projectId?: string;
   cursorLabel?: string;
+  /** Libellé pour les stats admin (ex. header, hero). */
+  trackSource?: string;
 }) {
   const { open } = useDonate();
   const pathname = usePathname();
   const widgetMode = isHelloAssoWidgetDonMode();
 
+  const onDonateIntent = () => recordDonateClick(trackSource);
+
   if (widgetMode) {
     const href = resolveDonateHref(pathname ?? "/");
     return (
-      <Link href={href} data-cursor={cursorLabel} className={className}>
+      <Link
+        href={href}
+        data-cursor={cursorLabel}
+        className={className}
+        onClick={onDonateIntent}
+      >
         {children}
       </Link>
     );
@@ -396,7 +407,10 @@ export function DonateButton({
     <button
       type="button"
       data-cursor={cursorLabel}
-      onClick={() => open({ amount, frequency, projectId })}
+      onClick={() => {
+        onDonateIntent();
+        open({ amount, frequency, projectId });
+      }}
       className={className}
     >
       {children}

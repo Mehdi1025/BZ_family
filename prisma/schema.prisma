@@ -180,3 +180,12 @@ model GalleryMedia {
   category   String
   createdAt  DateTime  @default(now())
 }
+
+/// Clics sur les boutons « Faire un don » du site (hors widget HelloAsso embarqué).
+model DonateClick {
+  id        String   @id @default(cuid())
+  source    String   @default("button")
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}

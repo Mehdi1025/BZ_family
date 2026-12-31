@@ -101,6 +101,7 @@ export function Header() {
             </Link>
             <Magnetic strength={0.25} className="inline-flex shrink-0 items-center self-center">
               <DonateButton
+                trackSource="header"
                 className={cn(
                   "inline-flex h-11 min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-signal px-4 text-sm font-bold leading-none text-white shadow-[0_8px_20px_-10px_rgba(37,99,235,0.85)] transition-colors hover:bg-encre hover:text-papier sm:px-5",
                   menuOpen && "bg-papier text-encre shadow-none hover:bg-signal hover:text-white"

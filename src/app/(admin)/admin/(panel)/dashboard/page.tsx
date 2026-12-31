@@ -9,6 +9,7 @@ import {
   Heart,
   ImageIcon,
   Mail,
+  MousePointerClick,
   Newspaper,
   Users,
 } from "lucide-react";
@@ -20,6 +21,8 @@ export default async function AdminDashboardPage() {
   let stats = {
     totalDonations: 0,
     donationCount: 0,
+    donateButtonClicks: 0,
+    donateButtonClicksMonth: 0,
     volunteerCount: 0,
     upcomingEvents: 0,
     articleCount: 0,
@@ -29,10 +32,16 @@ export default async function AdminDashboardPage() {
     unreadMessages: 0,
   };
 
+  const monthStart = new Date();
+  monthStart.setDate(1);
+  monthStart.setHours(0, 0, 0, 0);
+
   try {
     const [
       donations,
       donationCount,
+      donateButtonClicks,
+      donateButtonClicksMonth,
       volunteers,
       events,
       articles,
@@ -46,6 +55,8 @@ export default async function AdminDashboardPage() {
         _sum: { amount: true },
       }),
       prisma.donation.count(),
+      prisma.donateClick.count(),
+      prisma.donateClick.count({ where: { createdAt: { gte: monthStart } } }),
       prisma.volunteerApplication.count({ where: { status: "PENDING" } }),
       prisma.event.count({ where: { date: { gte: new Date() } } }),
       prisma.article.count(),
@@ -58,6 +69,8 @@ export default async function AdminDashboardPage() {
     stats = {
       totalDonations: donations._sum.amount ?? 0,
       donationCount,
+      donateButtonClicks,
+      donateButtonClicksMonth,
       volunteerCount: volunteers,
       upcomingEvents: events,
       articleCount: articles,
@@ -74,9 +87,16 @@ export default async function AdminDashboardPage() {
     {
       title: "Dons collectés",
       value: formatCurrency(stats.totalDonations),
-      hint: `${stats.donationCount} dons enregistrés`,
+      hint: `${stats.donationCount} dons en base (HelloAsso widget : voir HelloAsso)`,
       icon: Heart,
       color: "text-accent-warm",
+    },
+    {
+      title: "Clics « Faire un don »",
+      value: stats.donateButtonClicks.toLocaleString("fr-FR"),
+      hint: `${stats.donateButtonClicksMonth.toLocaleString("fr-FR")} ce mois-ci (boutons du site)`,
+      icon: MousePointerClick,
+      color: "text-primary",
     },
     {
       title: "Candidatures bénévoles",
