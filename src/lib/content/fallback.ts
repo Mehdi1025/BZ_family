@@ -221,15 +221,22 @@ export const fallbackPartners: PartnerItem[] = [
 ];
 
 export const fallbackGallery: GalleryItem[] = [
-  { id: "g1", title: "Soirée de quartier", category: "Événements", src: "/images/gallery/1.jpg" },
-  { id: "g2", title: "Atelier de français", category: "Actions", src: "/images/gallery/2.jpg" },
-  { id: "g3", title: "Cuisine solidaire", category: "Actions", src: "/images/gallery/3.jpg" },
-  { id: "g4", title: "Préparation sportive", category: "Sport", src: "/images/gallery/4.jpg" },
-  { id: "g5", title: "Aide aux devoirs", category: "Actions", src: "/images/gallery/5.jpg" },
-  { id: "g6", title: "Réunion des bénévoles", category: "Bénévoles", src: "/images/gallery/6.jpg" },
-  { id: "g7", title: "Ensemble", category: "Quartier", src: "/images/gallery/7.jpg" },
-  { id: "g8", title: "Les jeunes du quartier", category: "Quartier", src: "/images/gallery/8.jpg" },
-  { id: "g9", title: "L'équipe", category: "Bénévoles", src: "/images/gallery/9.jpg" },
+  { id: "g11", title: "Liga del Pueblo, les tribunes", category: "Sport", src: "/images/gallery/11.jpg" },
+  { id: "g9", title: "L'équipe BZ Family", category: "Bénévoles", src: "/images/gallery/9.jpg" },
+  { id: "g7", title: "Sortie au lac", category: "Quartier", src: "/images/gallery/7.jpg" },
+  { id: "g8", title: "Canoë avec les jeunes", category: "Sport", src: "/images/gallery/8.jpg" },
+  { id: "g2", title: "Tresses et maquillage", category: "Actions", src: "/images/gallery/2.jpg" },
+  { id: "g6", title: "Soirée BZ Family", category: "Événements", src: "/images/gallery/6.jpg" },
+  { id: "g15", title: "Le goûter du quartier", category: "Événements", src: "/images/gallery/15.jpg" },
+  { id: "g12", title: "Sur le terrain", category: "Sport", src: "/images/gallery/12.jpg" },
+  { id: "g16", title: "Match sous les fumigènes", category: "Sport", src: "/images/gallery/16.jpg" },
+  { id: "g1", title: "Repas entre copains", category: "Événements", src: "/images/gallery/1.jpg" },
+  { id: "g14", title: "La fête des enfants", category: "Événements", src: "/images/gallery/14.jpg" },
+  { id: "g4", title: "Initiation à la boxe", category: "Sport", src: "/images/gallery/4.jpg" },
+  { id: "g3", title: "Le local jeunes", category: "Quartier", src: "/images/gallery/3.jpg" },
+  { id: "g13", title: "Tournoi de padel", category: "Sport", src: "/images/gallery/13.jpg" },
+  { id: "g10", title: "Pédalo entre jeunes", category: "Quartier", src: "/images/gallery/10.jpg" },
+  { id: "g5", title: "Atelier coiffure", category: "Actions", src: "/images/gallery/5.jpg" },
 ];
 
 export const aboutTimeline = [

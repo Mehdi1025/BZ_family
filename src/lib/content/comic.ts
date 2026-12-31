@@ -27,9 +27,9 @@ const FINAL = {
 };
 
 const FALLBACK = {
-  terrain: { src: "/images/hero.jpg", w: 1400, h: 788, fx: 0.5, fy: 0.6 },
-  declic: { src: "/images/gallery/8.jpg", w: 600, h: 400, fx: 0.62, fy: 0.4 },
-  rdv: { src: "/images/events/marche.jpg", w: 800, h: 533, fx: 0.5, fy: 0.5 },
+  terrain: { src: "/images/hero.jpg", w: 1600, h: 901, fx: 0.5, fy: 0.55 },
+  declic: { src: "/images/gallery/12.jpg", w: 1066, h: 1600, fx: 0.48, fy: 0.42 },
+  rdv: { src: "/images/events/marche.jpg", w: 1066, h: 711, fx: 0.55, fy: 0.6 },
   soleil: null as string | null,
   colis: "/images/events/cuisine.jpg",
   ballon: "/images/gallery/4.jpg",

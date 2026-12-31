@@ -52,7 +52,7 @@ export function HelloAssoWidget({
       id={iframeId}
       title={title}
       src={src}
-      allowTransparency
+      {...{ allowtransparency: "true" }}
       scrolling="auto"
       allow={variant === "button" ? undefined : PAYMENT_ALLOW}
       className={cn(VARIANT_CLASS[variant], className)}

@@ -28,7 +28,7 @@ export function HeroReveal() {
         <motion.div className="absolute inset-0" style={reduced ? undefined : { scale }}>
           <Image
             src={IMG.hero}
-            alt="Des habitants de Bourtzwiller réunis, épaule contre épaule"
+            alt="Le public de la Liga del Pueblo dans les tribunes, à Bourtzwiller"
             fill
             sizes="100vw"
             className="object-cover grayscale contrast-125"

@@ -6,9 +6,9 @@ import { LineReveal } from "@/components/motion/LineReveal";
 
 const SCENES = [
   { src: "/images/gallery/9.jpg", label: "Les bénévoles", note: "Personne n'est payé pour être là." },
-  { src: "/images/events/cuisine.jpg", label: "La préparation", note: "Trier, préparer, emballer." },
-  { src: "/images/gallery/6.jpg", label: "Les réunions", note: "On décide ensemble, on rend des comptes." },
-  { src: "/images/gallery/3.jpg", label: "La logistique", note: "Transport, stockage, matériel." },
+  { src: "/images/events/cuisine.jpg", label: "La distribution", note: "Préparer, servir, partager." },
+  { src: "/images/gallery/6.jpg", label: "Les soirées", note: "On se retrouve, on célèbre ensemble." },
+  { src: "/images/gallery/3.jpg", label: "Le local", note: "Un lieu ouvert, où l'on se retrouve." },
 ];
 
 /** Bloc sombre : le curseur éclaire les coulisses du terrain comme une lampe torche. */
